@@ -1,0 +1,13 @@
+aws:
+  dynamodb:
+    region: ${AWS_REGION:us-east-1}
+
+examaddictive:
+  repository:
+    dynamodb:
+      enabled: true
+
+logging:
+  level:
+    com.examaddictive: INFO
+    software.amazon.awssdk: WARN
