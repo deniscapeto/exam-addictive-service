@@ -1,0 +1,720 @@
+id: threads-and-concurrency
+title: Threads and Concurrency
+description: Test your knowledge of threads, multithreading models, thread libraries, multicore programming, and common threading issues.
+tags:
+  - operating systems
+  - threads
+  - concurrency
+  - multithreading
+  - parallel programming
+questions:
+  - id: 1
+    question: What are the benefits of multithreading?
+    options:
+      - id: a
+        text: Reduced memory usage and simpler programming
+      - id: b
+        text: Responsiveness, resource sharing, economy, and scalability on multicore systems
+      - id: c
+        text: Elimination of all synchronization problems
+      - id: d
+        text: Guaranteed faster execution on single-core processors
+      - id: e
+        text: Automatic parallelization of sequential code
+    correctAnswer: b
+    explanation: |
+      Multithreading provides several key benefits:
+
+      1. Responsiveness:
+         - Application remains responsive during long operations
+         - UI thread can respond to user while worker threads process data
+         - Important for interactive applications
+
+      2. Resource Sharing:
+         - Threads share process memory and resources by default
+         - No need for IPC mechanisms
+         - More efficient than multiple processes
+
+      3. Economy:
+         - Thread creation is faster than process creation
+         - Context switching between threads is faster
+         - Less memory overhead than processes
+
+      4. Scalability:
+         - Can take advantage of multicore/multiprocessor architectures
+         - Threads can run in parallel on different cores
+         - Linear speedup potential for parallelizable tasks
+
+      Note: Multithreading does NOT:
+      - Eliminate synchronization problems (creates them!)
+      - Guarantee faster execution (overhead on single-core)
+      - Automatically parallelize sequential code
+
+  - id: 2
+    question: What is the difference between User-level Threads and Kernel-level Threads?
+    options:
+      - id: a
+        text: User-level threads run faster because they don't use the CPU
+      - id: b
+        text: User-level threads are managed by a thread library without kernel awareness, while kernel-level threads are managed by the OS kernel
+      - id: c
+        text: Kernel-level threads cannot access system resources
+      - id: d
+        text: There is no practical difference between them
+      - id: e
+        text: User-level threads can only run on single-core systems
+    correctAnswer: b
+    explanation: |
+      User-level Threads (ULT):
+      - Managed by user-space thread library
+      - Kernel is unaware of their existence
+      - Fast creation and context switching (no kernel mode switch)
+      - If one thread blocks, entire process blocks
+      - Cannot run in parallel on multiple cores
+      - Examples: Green threads, fibers
+
+      Kernel-level Threads (KLT):
+      - Managed directly by the operating system
+      - Kernel schedules threads independently
+      - Slower creation and switching (kernel involvement)
+      - If one thread blocks, others can continue
+      - Can run in parallel on multiple cores
+      - Examples: POSIX threads (pthreads), Windows threads
+
+      Trade-offs:
+      - ULT: Faster but limited parallelism
+      - KLT: Slower but true parallelism and better blocking behavior
+
+      Modern systems use kernel-level threads with user-level optimizations (hybrid approach).
+
+  - id: 3
+    question: |
+      Consider the following multithreading models:
+
+      A. Many-to-One: Many user threads mapped to one kernel thread
+      B. One-to-One: Each user thread mapped to a kernel thread
+      C. Many-to-Many: Many user threads mapped to many kernel threads
+
+      Which model allows true parallelism on multicore systems?
+    options:
+      - id: a
+        text: Only A (Many-to-One)
+      - id: b
+        text: Only B and C (One-to-One and Many-to-Many)
+      - id: c
+        text: Only C (Many-to-Many)
+      - id: d
+        text: All models allow true parallelism
+      - id: e
+        text: None of the models allow true parallelism
+    correctAnswer: b
+    explanation: |
+      Many-to-One Model:
+      - All user threads map to single kernel thread
+      - NO true parallelism - only one thread can run at a time
+      - If one thread blocks on system call, all block
+      - Efficient thread management, but limited
+      - Example: Early Green threads
+
+      One-to-One Model:
+      - Each user thread has corresponding kernel thread
+      - TRUE parallelism - threads can run on different cores
+      - Blocking one thread doesn't affect others
+      - Overhead of creating kernel thread for each user thread
+      - Examples: Linux, Windows
+
+      Many-to-Many Model:
+      - Multiple user threads map to multiple kernel threads
+      - TRUE parallelism - kernel threads run on different cores
+      - More flexible than one-to-one
+      - User can create many threads, kernel schedules subset
+      - Complex to implement
+      - Example: Solaris (historical)
+
+      Modern systems (Linux, Windows) primarily use one-to-one for simplicity and true parallelism.
+
+  - id: 4
+    question: What is a Thread Pool?
+    options:
+      - id: a
+        text: A swimming pool for thread objects
+      - id: b
+        text: A collection of pre-created threads that wait for work and are reused for multiple tasks
+      - id: c
+        text: A memory region where thread stacks are stored
+      - id: d
+        text: A synchronization mechanism for thread coordination
+      - id: e
+        text: A debugging tool for thread inspection
+    correctAnswer: b
+    explanation: |
+      A Thread Pool is a software design pattern for managing multiple threads efficiently:
+
+      How it works:
+      1. Create a fixed number of threads at startup
+      2. Threads wait in pool for work (tasks/jobs)
+      3. When task arrives, assign it to available thread
+      4. Thread executes task, then returns to pool
+      5. Same threads are reused for many tasks
+
+      Benefits:
+      - Avoids overhead of thread creation/destruction for each task
+      - Controls resource usage (bounded number of threads)
+      - Faster response time (threads already exist)
+      - Prevents thread explosion under heavy load
+
+      Components:
+      - Worker threads: Execute submitted tasks
+      - Task queue: Holds pending tasks
+      - Thread pool manager: Coordinates workers and queue
+
+      Example (Java):
+      ```java
+      ExecutorService pool = Executors.newFixedThreadPool(10);
+      pool.submit(() -> { /* task code */ });
+      pool.shutdown();
+      ```
+
+      Common in: Web servers, database connection pools, parallel processing frameworks.
+
+  - id: 5
+    question: What is a Race Condition?
+    options:
+      - id: a
+        text: A competition between threads to finish first
+      - id: b
+        text: A situation where the outcome depends on the non-deterministic timing of thread execution
+      - id: c
+        text: A performance optimization technique
+      - id: d
+        text: A type of deadlock between threads
+      - id: e
+        text: A method to speed up thread execution
+    correctAnswer: b
+    explanation: |
+      A Race Condition occurs when the behavior of software depends on the relative timing of events, particularly the order of thread execution.
+
+      Example of race condition:
+      ```
+      Shared variable: counter = 0
+      
+      Thread 1:           Thread 2:
+      temp1 = counter     temp2 = counter
+      temp1 = temp1 + 1   temp2 = temp2 + 1
+      counter = temp1     counter = temp2
+      ```
+      
+      Expected result: counter = 2
+      Possible result: counter = 1 (if interleaved incorrectly)
+
+      Why it happens:
+      - Threads execute concurrently
+      - Access shared data without synchronization
+      - Operations are not atomic
+      - Interleaving order varies between runs
+
+      Consequences:
+      - Non-deterministic behavior
+      - Difficult to reproduce bugs
+      - Data corruption
+      - Security vulnerabilities
+
+      Prevention:
+      - Mutual exclusion (locks, mutexes)
+      - Atomic operations
+      - Thread-safe data structures
+      - Immutable objects
+
+  - id: 6
+    question: What is the Critical Section Problem?
+    options:
+      - id: a
+        text: A problem with critical system files
+      - id: b
+        text: The challenge of ensuring that only one thread executes in a code section that accesses shared resources at a time
+      - id: c
+        text: A performance bottleneck in critical code paths
+      - id: d
+        text: A security vulnerability in thread implementation
+      - id: e
+        text: A memory leak in critical sections of code
+    correctAnswer: b
+    explanation: |
+      The Critical Section Problem is the challenge of designing a protocol that allows threads to cooperate when accessing shared resources.
+
+      Critical Section: Code segment that accesses shared resources and must not be executed by more than one thread at a time.
+
+      Requirements for a valid solution:
+
+      1. Mutual Exclusion:
+         - Only one thread in critical section at a time
+         - If thread Ti is in CS, no other thread can enter
+
+      2. Progress:
+         - If no thread is in CS and some want to enter, selection must happen
+         - Decision cannot be postponed indefinitely
+         - Only threads wanting to enter participate in decision
+
+      3. Bounded Waiting:
+         - Limit on how long a thread waits after requesting entry
+         - Prevents starvation
+         - Every thread eventually gets to enter
+
+      Solutions:
+      - Peterson's Solution (software, two threads)
+      - Hardware support (test-and-set, compare-and-swap)
+      - Mutex locks
+      - Semaphores
+      - Monitors
+
+  - id: 7
+    question: What is a Mutex?
+    options:
+      - id: a
+        text: A type of thread that manages other threads
+      - id: b
+        text: A synchronization primitive that provides mutual exclusion, allowing only one thread to access a resource at a time
+      - id: c
+        text: A memory management technique for threads
+      - id: d
+        text: A type of thread pool
+      - id: e
+        text: A debugging tool for multithreaded programs
+    correctAnswer: b
+    explanation: |
+      A Mutex (Mutual Exclusion) is a synchronization primitive that ensures only one thread can access a protected resource at a time.
+
+      Operations:
+      - lock() / acquire(): Obtain the mutex (blocks if held by another thread)
+      - unlock() / release(): Release the mutex (allows other threads to acquire)
+
+      Characteristics:
+      - Binary state: locked or unlocked
+      - Ownership: Thread that locks must unlock
+      - Blocking: Waiting threads are suspended
+
+      Usage pattern:
+      ```c
+      pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+      
+      pthread_mutex_lock(&mutex);
+      // Critical section - access shared resource
+      pthread_mutex_unlock(&mutex);
+      ```
+
+      Mutex vs Semaphore:
+      - Mutex: Binary, has ownership concept
+      - Semaphore: Can have count > 1, no ownership
+
+      Common issues:
+      - Deadlock: Two threads wait for each other's mutex
+      - Priority inversion: Low-priority thread holds mutex needed by high-priority
+      - Forgetting to unlock: Resource permanently locked
+
+  - id: 8
+    question: What is a Semaphore?
+    options:
+      - id: a
+        text: A flag signaling system used by threads
+      - id: b
+        text: A synchronization primitive with an integer value that controls access to shared resources through wait and signal operations
+      - id: c
+        text: A type of thread identifier
+      - id: d
+        text: A memory barrier instruction
+      - id: e
+        text: A thread priority indicator
+    correctAnswer: b
+    explanation: |
+      A Semaphore is a synchronization primitive consisting of an integer variable and two atomic operations:
+
+      Operations:
+      - wait() / P() / down(): Decrement counter, block if result negative
+      - signal() / V() / up(): Increment counter, wake one waiting thread if any
+
+      Types of semaphores:
+
+      1. Binary Semaphore (value: 0 or 1):
+         - Similar to mutex
+         - Used for mutual exclusion
+         - No ownership concept
+
+      2. Counting Semaphore (value: 0 to N):
+         - Controls access to resource with multiple instances
+         - Value represents available resources
+         - Example: Limit concurrent database connections
+
+      Usage example (producer-consumer):
+      ```c
+      sem_t empty = N;  // N empty slots
+      sem_t full = 0;   // 0 items initially
+      sem_t mutex = 1;  // Mutual exclusion
+      
+      // Producer
+      wait(empty);      // Wait for empty slot
+      wait(mutex);      // Enter critical section
+      // Add item
+      signal(mutex);    // Exit critical section
+      signal(full);     // Signal item available
+      
+      // Consumer
+      wait(full);       // Wait for item
+      wait(mutex);      // Enter critical section
+      // Remove item
+      signal(mutex);    // Exit critical section
+      signal(empty);    // Signal slot empty
+      ```
+
+  - id: 9
+    question: |
+      Consider the following threading issues:
+
+      A. Deadlock
+      B. Livelock
+      C. Starvation
+      D. Race Condition
+
+      Which issues involve threads being unable to make progress?
+    options:
+      - id: a
+        text: Only A (Deadlock)
+      - id: b
+        text: Only A, B, and C (Deadlock, Livelock, Starvation)
+      - id: c
+        text: All of them (A, B, C, and D)
+      - id: d
+        text: Only A and D (Deadlock and Race Condition)
+      - id: e
+        text: Only B and C (Livelock and Starvation)
+    correctAnswer: b
+    explanation: |
+      A. Deadlock - PREVENTS PROGRESS:
+         - Threads blocked forever waiting for each other
+         - No thread can proceed
+         - Example: T1 holds A, waits for B; T2 holds B, waits for A
+
+      B. Livelock - PREVENTS PROGRESS:
+         - Threads actively respond to each other but make no progress
+         - Unlike deadlock, threads are not blocked
+         - Example: Two people in hallway, both keep moving same direction to pass
+         - Both keep changing state but never complete work
+
+      C. Starvation - PREVENTS PROGRESS (for some threads):
+         - Thread waits indefinitely for resources
+         - Other threads continuously get resources instead
+         - Thread is not deadlocked, just never scheduled
+         - Example: Priority scheduling without aging
+
+      D. Race Condition - DOES NOT PREVENT PROGRESS:
+         - Threads continue executing
+         - Problem is incorrect results, not blocked execution
+         - Program runs but produces wrong output
+         - Threads make progress, just in wrong order
+
+      Summary: Deadlock, Livelock, and Starvation all involve progress issues. Race conditions cause correctness issues but threads keep running.
+
+  - id: 10
+    question: What is Thread-Local Storage (TLS)?
+    options:
+      - id: a
+        text: A database for storing thread information
+      - id: b
+        text: Memory that is private to each thread, where each thread has its own copy of data
+      - id: c
+        text: A shared memory region accessible by all threads
+      - id: d
+        text: Cache memory dedicated to thread operations
+      - id: e
+        text: A backup storage for thread stacks
+    correctAnswer: b
+    explanation: |
+      Thread-Local Storage (TLS) is a mechanism that allows each thread to have its own copy of a variable.
+
+      Unlike:
+      - Global variables: Shared by all threads
+      - Local variables: Exist only during function execution
+
+      TLS provides:
+      - Per-thread data that persists across function calls
+      - Each thread sees its own copy
+      - No synchronization needed for TLS variables
+
+      Use cases:
+      - Error numbers (errno in C)
+      - Random number generator state
+      - Thread-specific caches
+      - User context/session in servers
+
+      Implementation:
+      ```c
+      // C11
+      _Thread_local int myvar;
+      
+      // GCC/Clang
+      __thread int myvar;
+      
+      // POSIX
+      pthread_key_t key;
+      pthread_key_create(&key, NULL);
+      pthread_setspecific(key, value);
+      void* val = pthread_getspecific(key);
+      
+      // Java
+      ThreadLocal<Integer> myvar = new ThreadLocal<>();
+      myvar.set(42);
+      int val = myvar.get();
+      ```
+
+      TLS is stored in a special segment of thread's memory, indexed by thread ID.
+
+  - id: 11
+    question: What is the difference between Parallelism and Concurrency?
+    options:
+      - id: a
+        text: They are the same concept with different names
+      - id: b
+        text: Parallelism is executing multiple tasks simultaneously, while Concurrency is managing multiple tasks that may or may not run at the same time
+      - id: c
+        text: Concurrency is faster than Parallelism
+      - id: d
+        text: Parallelism only applies to processes, Concurrency only to threads
+      - id: e
+        text: Concurrency requires multiple CPUs, Parallelism does not
+    correctAnswer: b
+    explanation: |
+      Concurrency and Parallelism are related but distinct concepts:
+
+      Concurrency:
+      - Dealing with multiple tasks at once
+      - Tasks may be interleaved (time-slicing)
+      - Can exist on single-core CPU
+      - About structure and design
+      - Example: Single-core handling multiple I/O operations
+
+      Parallelism:
+      - Executing multiple tasks at the same time
+      - Requires multiple processing units
+      - Actually simultaneous execution
+      - About execution
+      - Example: Multi-core processing different data chunks
+
+      Analogy:
+      - Concurrency: One person juggling multiple tasks
+      - Parallelism: Multiple people working simultaneously
+
+      Relationship:
+      - Concurrency without parallelism: Single-core multitasking
+      - Parallelism without concurrency: SIMD operations on data
+      - Both: Multi-threaded application on multi-core
+
+      Key insight:
+      - Concurrency is about dealing with lots of things at once
+      - Parallelism is about doing lots of things at once
+      - A concurrent program may or may not be parallel
+
+  - id: 12
+    question: What is Amdahl's Law?
+    options:
+      - id: a
+        text: A law governing thread priority scheduling
+      - id: b
+        text: A formula that gives the theoretical speedup of a program when parallelized, limited by the serial portion
+      - id: c
+        text: A rule about maximum number of threads per CPU
+      - id: d
+        text: A law about memory access in multithreaded programs
+      - id: e
+        text: A regulation for thread safety compliance
+    correctAnswer: b
+    explanation: |
+      Amdahl's Law is a formula for the maximum theoretical speedup of a program using parallel processing:
+
+      Formula:
+      Speedup ≤ 1 / (S + P/N)
+
+      Where:
+      - S = Serial portion (fraction that cannot be parallelized)
+      - P = Parallel portion (P = 1 - S)
+      - N = Number of processors
+
+      Key insight:
+      The serial portion limits the maximum speedup, regardless of how many processors are used.
+
+      Examples:
+      - If S = 25% serial, P = 75% parallel:
+        - With 2 processors: 1/(0.25 + 0.75/2) = 1.6x speedup
+        - With 4 processors: 1/(0.25 + 0.75/4) = 2.3x speedup
+        - With ∞ processors: 1/(0.25 + 0) = 4x maximum speedup
+
+      - If S = 50% serial:
+        - Maximum possible speedup = 2x (no matter how many CPUs)
+
+      Implications:
+      - Focus optimization on serial bottlenecks
+      - More CPUs have diminishing returns
+      - Perfect linear scaling impossible with any serial work
+      - Drives importance of reducing serial portions
+
+  - id: 13
+    question: |
+      Consider the following thread synchronization primitives:
+
+      A. Mutex
+      B. Condition Variable
+      C. Read-Write Lock
+      D. Barrier
+
+      Which primitive allows multiple readers to access shared data simultaneously?
+    options:
+      - id: a
+        text: Only A (Mutex)
+      - id: b
+        text: Only C (Read-Write Lock)
+      - id: c
+        text: Only B and D (Condition Variable and Barrier)
+      - id: d
+        text: All of them allow multiple readers
+      - id: e
+        text: None of them allow multiple readers
+    correctAnswer: b
+    explanation: |
+      Read-Write Lock (RWLock) is the only primitive that allows multiple simultaneous readers:
+
+      A. Mutex - NO:
+         - Exclusive access only
+         - One thread at a time (reader or writer)
+
+      B. Condition Variable - NO:
+         - Not for data access, for signaling between threads
+         - Used with mutex for wait/notify pattern
+
+      C. Read-Write Lock - YES:
+         - Multiple readers can hold read lock simultaneously
+         - Writer needs exclusive access (no readers or other writers)
+         - Readers wait if writer holds lock
+         - Writer waits if any readers hold lock
+
+      D. Barrier - NO:
+         - Synchronization point, not data access control
+         - All threads wait until everyone reaches barrier
+
+      Read-Write Lock semantics:
+      ```
+      - Multiple readers: Allowed (shared lock)
+      - Single writer: Exclusive access
+      - Reader + Writer: Not allowed
+      ```
+
+      Use case: Data read frequently, written rarely (e.g., configuration data, caches).
+
+      Variations:
+      - Read-preferring: May starve writers
+      - Write-preferring: May starve readers
+      - Fair: FIFO order
+
+  - id: 14
+    question: What are the challenges of programming for multicore systems?
+    options:
+      - id: a
+        text: Multicore systems require special programming languages
+      - id: b
+        text: Dividing work, balancing load, minimizing data dependencies, and handling synchronization overhead
+      - id: c
+        text: Multicore systems cannot run multithreaded programs
+      - id: d
+        text: Only operating system code can use multiple cores
+      - id: e
+        text: Multicore systems are slower than single-core
+    correctAnswer: b
+    explanation: |
+      Programming for multicore systems presents several challenges:
+
+      1. Dividing Activities:
+         - Identify independent tasks that can run in parallel
+         - Not all algorithms are easily parallelizable
+         - Some tasks are inherently sequential
+
+      2. Balance:
+         - Distribute work evenly across cores
+         - Avoid situations where some cores are idle
+         - Handle variable task sizes
+
+      3. Data Splitting:
+         - Divide data among threads
+         - Minimize data sharing
+         - Handle data dependencies
+
+      4. Data Dependency:
+         - Identify and manage dependencies between tasks
+         - Ensure correct execution order where needed
+         - Minimize synchronization points
+
+      5. Testing and Debugging:
+         - Race conditions are non-deterministic
+         - Bugs may only appear under specific timing
+         - Harder to reproduce issues
+
+      6. Synchronization Overhead:
+         - Locks create contention
+         - Memory coherence traffic between cores
+         - Can negate parallelism benefits
+
+      Best practices:
+      - Minimize shared mutable state
+      - Use lock-free algorithms where possible
+      - Profile and measure actual speedup
+      - Consider task granularity carefully
+
+  - id: 15
+    question: What is a Condition Variable?
+    options:
+      - id: a
+        text: A variable that stores the condition of a thread
+      - id: b
+        text: A synchronization primitive that allows threads to wait for a specific condition to become true
+      - id: c
+        text: A boolean flag for thread communication
+      - id: d
+        text: A counter for tracking thread states
+      - id: e
+        text: A variable that determines thread priority
+    correctAnswer: b
+    explanation: |
+      A Condition Variable is a synchronization primitive that enables threads to wait until a particular condition is met.
+
+      Operations:
+      - wait(): Release mutex and wait for signal (atomically)
+      - signal() / notify_one(): Wake one waiting thread
+      - broadcast() / notify_all(): Wake all waiting threads
+
+      Key characteristics:
+      - Always used with a mutex
+      - Wait atomically releases mutex and blocks
+      - On wakeup, mutex is reacquired before returning
+      - Condition should be rechecked after waking (spurious wakeups)
+
+      Usage pattern:
+      ```c
+      pthread_mutex_t mutex;
+      pthread_cond_t cond;
+      bool ready = false;
+      
+      // Waiting thread
+      pthread_mutex_lock(&mutex);
+      while (!ready) {  // Loop handles spurious wakeups
+          pthread_cond_wait(&cond, &mutex);
+      }
+      // Condition is now true
+      pthread_mutex_unlock(&mutex);
+      
+      // Signaling thread
+      pthread_mutex_lock(&mutex);
+      ready = true;
+      pthread_cond_signal(&cond);  // or broadcast
+      pthread_mutex_unlock(&mutex);
+      ```
+
+      Use cases:
+      - Producer-consumer (signal when item available)
+      - Thread coordination (signal when task complete)
+      - Resource availability notification

@@ -1,0 +1,264 @@
+id: react-native-basics
+title: React Native Basic Concepts
+description: Test your knowledge of React Native fundamentals including components, styling, core APIs, and how React Native differs from React for the web.
+tags:
+  - react-native
+  - mobile development
+  - javascript
+  - react
+  - cross-platform
+questions:
+  - id: 1
+    question: What is React Native?
+    options:
+      - id: a
+        text: A framework for building web applications using React
+      - id: b
+        text: A framework for building native mobile applications using JavaScript and React
+      - id: c
+        text: A state management library for React
+      - id: d
+        text: A testing framework for React components
+      - id: e
+        text: A build tool for bundling React applications
+    correctAnswer: b
+    explanation: |
+      React Native is a framework for building native mobile applications using JavaScript and React. It allows you to write code once and run it on both iOS and Android. Unlike web-based hybrid apps (e.g. Cordova), React Native renders using native UI components, so your app looks and feels native. You use the same React component model (components, props, state) but with built-in native components like View and Text instead of HTML elements like div and span.
+
+  - id: 2
+    question: How does React Native differ from React for the web in terms of UI?
+    options:
+      - id: a
+        text: React Native uses the same HTML elements (div, span, p) as React for the web
+      - id: b
+        text: React Native uses native UI components (View, Text) that map to platform-specific views
+      - id: c
+        text: React Native does not use components at all
+      - id: d
+        text: React Native uses SVG exclusively for all UI
+      - id: e
+        text: React Native uses WebView to render HTML
+    correctAnswer: b
+    explanation: |
+      In React for the web you use div, span, p, etc. In React Native you use built-in components like View, Text, Image, ScrollView, and TextInput. These components map to native views on each platform: for example, View becomes UIView on iOS and android.view.View on Android. There are no div or span—everything is a React Native component. This gives you native performance and look-and-feel rather than rendering inside a web view.
+
+  - id: 3
+    question: Which of the following is a core component provided by React Native?
+    options:
+      - id: a
+        text: div
+      - id: b
+        text: View
+      - id: c
+        text: section
+      - id: d
+        text: span
+      - id: e
+        text: paragraph
+    correctAnswer: b
+    explanation: |
+      View is one of the core components in React Native. It is a container that supports layout with Flexbox, styling, touch handling, and accessibility. It is the most fundamental component for building a UI—similar to a non-semantic div in HTML. Other core components include Text, Image, ScrollView, TextInput, and TouchableOpacity. There are no HTML elements like div, section, or span in React Native.
+
+  - id: 4
+    question: How is styling typically done in React Native?
+    options:
+      - id: a
+        text: Using CSS files and class names exactly like on the web
+      - id: b
+        text: Using JavaScript objects with StyleSheet.create() and camelCase property names
+      - id: c
+        text: Using only inline HTML style attributes
+      - id: d
+        text: Using SASS or LESS preprocessors only
+      - id: e
+        text: Styling is not supported in React Native
+    correctAnswer: b
+    explanation: |
+      In React Native, styles are defined using JavaScript objects. You typically use StyleSheet.create() to define styles: property names use camelCase (e.g. backgroundColor, marginTop), and values are usually numbers (for dimensions) or strings (e.g. for colors). A subset of CSS is supported—no CSS files or class names. Flexbox is the default layout system. You pass the style (or an array of styles) to the style prop of a component.
+
+  - id: 5
+    question: What layout system does React Native use by default?
+    options:
+      - id: a
+        text: CSS Grid only
+      - id: b
+        text: Flexbox only
+      - id: c
+        text: Table-based layout
+      - id: d
+        text: Absolute positioning only
+      - id: e
+        text: Float-based layout
+    correctAnswer: b
+    explanation: |
+      React Native uses Flexbox for layout by default. Components use flexbox rules (flexDirection, justifyContent, alignItems, flex, etc.) to arrange their children. The default flexDirection is column (unlike the web where it is row). React Native's Flexbox implementation is similar to the CSS version but with some differences (e.g. no flex-wrap by default in older versions, and no percentage-based dimensions in the same way). Understanding Flexbox is essential for React Native layout.
+
+  - id: 6
+    question: What are Props in React Native (and React)?
+    options:
+      - id: a
+        text: Internal state that triggers re-renders when changed
+      - id: b
+        text: Data passed from parent to child components; they are read-only
+      - id: c
+        text: Global variables shared across the app
+      - id: d
+        text: Native module references
+      - id: e
+        text: Build configuration options
+    correctAnswer: b
+    explanation: |
+      Props (short for "properties") are how you pass data from a parent component to a child. They are read-only: a component must not modify its own props. For example, <Text title="Hello" /> passes the prop title to Text. Props can be strings, numbers, objects, functions, or React elements. They are the main way to make components reusable and configurable. State, in contrast, is internal to a component and can change over time.
+
+  - id: 7
+    question: Which component is commonly used to render a scrollable list of items?
+    options:
+      - id: a
+        text: View
+      - id: b
+        text: List
+      - id: c
+        text: FlatList or ScrollView
+      - id: d
+        text: div with overflow scroll
+      - id: e
+        text: Table
+    correctAnswer: c
+    explanation: |
+      FlatList and ScrollView are the main ways to show scrollable content. ScrollView renders all its children at once—good for small lists. FlatList is virtualized: it only renders items that are on (or near) the screen, so it is preferred for long lists for performance. FlatList also has built-in support for headers, footers, pull-to-refresh, and key extraction. For simple vertical scroll of arbitrary content, ScrollView is fine; for long lists of similar items, use FlatList.
+
+  - id: 8
+    question: How can you run platform-specific code (e.g. different behavior on iOS vs Android)?
+    options:
+      - id: a
+        text: Platform-specific code is not supported
+      - id: b
+        text: Using the Platform module (e.g. Platform.OS, Platform.select())
+      - id: c
+        text: By writing two separate apps
+      - id: d
+        text: Using CSS media queries
+      - id: e
+        text: Only by using native modules
+    correctAnswer: b
+    explanation: |
+      The Platform module provides the current platform. Platform.OS is 'ios' or 'android'. Platform.select({ ios: ..., android: ... }) returns the value for the current platform. You can also use file extensions: MyComponent.ios.js and MyComponent.android.js will be loaded automatically for the matching platform. This lets you share most of your code while customizing behavior or UI per platform when needed.
+
+  - id: 9
+    question: What is Expo in the context of React Native?
+    options:
+      - id: a
+        text: A state management library
+      - id: b
+        text: A platform and set of tools and services that simplify building, deploying, and iterating on React Native apps
+      - id: c
+        text: A replacement for React Native
+      - id: d
+        text: A testing framework
+      - id: e
+        text: A CSS-in-JS library
+    correctAnswer: b
+    explanation: |
+      Expo is a platform and toolkit built around React Native. It provides a managed workflow where you don't need to use Xcode or Android Studio for many tasks: you get a single JavaScript toolchain, OTA updates, and access to many native APIs (camera, sensors, etc.) via Expo modules. You can also use the "bare" React Native workflow without Expo, or eject to a bare workflow when you need more native control. Expo is not a replacement for React Native—it runs on top of it.
+
+  - id: 10
+    question: What is the purpose of the key prop when rendering lists in React Native?
+    options:
+      - id: a
+        text: It encrypts list data for security
+      - id: b
+        text: It helps React identify which items have changed, been added, or removed for efficient updates
+      - id: c
+        text: It is required for styling list items
+      - id: d
+        text: It enables horizontal scrolling
+      - id: e
+        text: It is only used for accessibility
+    correctAnswer: b
+    explanation: |
+      The key prop gives React (and React Native) a stable identity for each list item. Keys should be unique among siblings and stable across re-renders (e.g. an id from your data). This allows React to correctly match list items when the list changes (reorder, add, remove) and avoid unnecessary re-renders or bugs. When using FlatList, you provide keyExtractor to derive the key from each item. Using the array index as key is discouraged when the list can be reordered or items inserted/removed.
+
+  - id: 11
+    question: Which component is used to handle touch or press events with visual feedback?
+    options:
+      - id: a
+        text: View only (no feedback)
+      - id: b
+        text: TouchableOpacity, Pressable, or TouchableHighlight
+      - id: c
+        text: Button (the only way to handle presses)
+      - id: d
+        text: div with onClick
+      - id: e
+        text: Link
+    correctAnswer: b
+    explanation: |
+      React Native provides touchable components that respond to presses. TouchableOpacity reduces opacity when pressed. TouchableHighlight shows an underlay color. Pressable is a newer, more flexible API that lets you customize the pressed state and is the recommended approach for new code. Button is a basic native button with limited styling. There is no onClick on View—you wrap content in a touchable component and use onPress (and related handlers) to respond to user input.
+
+  - id: 12
+    question: What is Fast Refresh (or Hot Reload) in React Native?
+    options:
+      - id: a
+        text: A way to reload the entire app from scratch
+      - id: b
+        text: A feature that lets you see code changes in the app without losing component state when possible
+      - id: c
+        text: A network protocol for API calls
+      - id: d
+        text: A build optimization that makes the bundle smaller
+      - id: e
+        text: A testing tool only
+    correctAnswer: b
+    explanation: |
+      Fast Refresh (in modern React Native and Expo) keeps the app running and tries to re-run only the components you changed, preserving their state when possible. This speeds up development because you don't have to navigate back to the same screen after every change. It works best when you edit component code; some changes (e.g. adding new files or changing certain configs) may still require a full reload. Older "Hot Reload" did a similar thing but Fast Refresh is the current, improved behavior.
+
+  - id: 13
+    question: In React Native, how do you typically get user input in a text field?
+    options:
+      - id: a
+        text: Using an HTML input element
+      - id: b
+        text: Using the TextInput component with value and onChangeText (controlled component)
+      - id: c
+        text: Using prompt() only
+      - id: d
+        text: Text input is not supported
+      - id: e
+        text: Using a third-party web view only
+    correctAnswer: b
+    explanation: |
+      The TextInput component is used for single-line or multiline text entry. You typically use it as a controlled component: you store the value in state and pass value={state} and onChangeText={(text) => setState(text)} so React Native controls the input. You can set placeholder, keyboardType, secureTextEntry, and many other props. There is no HTML input element; TextInput is the native text field on each platform.
+
+  - id: 14
+    question: What does "bridge" refer to in React Native (classic architecture)?
+    options:
+      - id: a
+        text: A UI component for drawing bridges
+      - id: b
+        text: The communication layer between JavaScript code and the native (iOS/Android) side
+      - id: c
+        text: A networking library for HTTP
+      - id: d
+        text: A state management pattern
+      - id: e
+        text: A testing bridge for E2E tests only
+    correctAnswer: b
+    explanation: |
+      The bridge is the layer that allows JavaScript (running in the JS engine) to call into native modules and the native UI, and vice versa. Data is serialized and passed asynchronously across this boundary. The "New Architecture" (Fabric for rendering, Turbo Modules for native modules, and JSI) aims to make this communication more direct and efficient, reducing serialization and enabling synchronous calls where needed. Hermes is the default JS engine and works with both the old and new architecture.
+
+  - id: 15
+    question: Which of the following is a good practice when building React Native apps?
+    options:
+      - id: a
+        text: Using inline styles for every component to maximize flexibility
+      - id: b
+        text: Using StyleSheet.create() for styles and reusing styles; keeping components small and using FlatList for long lists
+      - id: c
+        text: Avoiding Flexbox and using only absolute positioning
+      - id: d
+        text: Putting all logic in a single root component
+      - id: e
+        text: Using index as the only key for all lists
+    correctAnswer: b
+    explanation: |
+      Good practices in React Native include: (1) Using StyleSheet.create() so styles are created once and can be referenced by ID, and reusing style objects to keep the tree consistent. (2) Breaking the UI into small, reusable components. (3) Using FlatList (with keyExtractor) for long lists instead of mapping over arrays into ScrollView. (4) Using Platform and platform-specific files when you need different behavior per platform. (5) Avoiding inline style objects in render when possible for performance. Using index as key for dynamic lists and putting everything in one component are generally discouraged.

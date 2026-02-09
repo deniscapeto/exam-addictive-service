@@ -1,0 +1,659 @@
+id: processes
+title: Processes - Process Management Fundamentals
+description: Test your knowledge of process concepts including process scheduling, interprocess communication, process operations, and process control blocks.
+tags:
+  - operating systems
+  - processes
+  - process management
+  - computer science
+questions:
+  - id: 1
+    question: What is the Process Control Block (PCB)?
+    options:
+      - id: a
+        text: A physical hardware component that controls process execution
+      - id: b
+        text: A data structure maintained by the OS that contains all information about a process
+      - id: c
+        text: A user interface for managing processes
+      - id: d
+        text: A type of memory allocation for processes
+      - id: e
+        text: A network protocol for process communication
+    correctAnswer: b
+    explanation: |
+      The Process Control Block (PCB), also called Task Control Block, is a data structure maintained by the operating system for every process. It contains:
+
+      1. Process ID (PID): Unique identifier
+      2. Process State: New, Ready, Running, Waiting, Terminated
+      3. Program Counter: Address of next instruction
+      4. CPU Registers: Contents of all process-centric registers
+      5. CPU Scheduling Information: Priority, scheduling queue pointers
+      6. Memory Management Information: Page tables, segment tables, base/limit registers
+      7. Accounting Information: CPU time used, time limits, process numbers
+      8. I/O Status Information: List of open files, allocated I/O devices
+
+      The PCB is the central data structure for process management and is used during context switches.
+
+  - id: 2
+    question: |
+      Consider the following operations on processes:
+
+      A. Process Creation (fork)
+      B. Process Termination (exit)
+      C. Process Waiting (wait)
+      D. Process Execution (exec)
+
+      Which operations are typically provided by operating systems?
+    options:
+      - id: a
+        text: Only A and B
+      - id: b
+        text: Only A, B, and C
+      - id: c
+        text: All operations (A, B, C, and D)
+      - id: d
+        text: Only A and D
+      - id: e
+        text: Only B and C
+    correctAnswer: c
+    explanation: |
+      All four are fundamental process operations provided by operating systems:
+
+      A. Process Creation (fork):
+         - Creates a new child process as a copy of the parent
+         - Child gets a new PID but inherits parent's resources
+         - Returns 0 to child, child's PID to parent
+
+      B. Process Termination (exit):
+         - Ends process execution
+         - Releases all resources back to the OS
+         - Returns exit status to parent process
+
+      C. Process Waiting (wait):
+         - Parent waits for child process to terminate
+         - Retrieves child's exit status
+         - Prevents zombie processes
+
+      D. Process Execution (exec):
+         - Replaces current process image with a new program
+         - Same PID but different code, data, and stack
+         - Often used after fork to run a different program
+
+      The fork-exec pattern is common: fork creates a child, then exec loads a new program into it.
+
+  - id: 3
+    question: What is a Zombie Process?
+    options:
+      - id: a
+        text: A process that consumes excessive CPU resources
+      - id: b
+        text: A process that has terminated but whose parent has not yet called wait() to retrieve its exit status
+      - id: c
+        text: A process that is stuck in an infinite loop
+      - id: d
+        text: A process that has been infected by malware
+      - id: e
+        text: A process waiting for I/O completion
+    correctAnswer: b
+    explanation: |
+      A Zombie Process (defunct process) is a process that has completed execution but still has an entry in the process table.
+
+      How it happens:
+      1. Child process terminates (calls exit)
+      2. OS keeps minimal information (PID, exit status) in process table
+      3. Parent has not yet called wait() to retrieve this information
+      4. Child remains in "zombie" state
+
+      Characteristics:
+      - Uses minimal system resources (no memory, just process table entry)
+      - Cannot be killed (already dead)
+      - Remains until parent calls wait() or parent terminates
+
+      Problems:
+      - Process table entries are limited
+      - Too many zombies can prevent new process creation
+
+      Solutions:
+      - Parent should always call wait() for children
+      - Use signal handlers for SIGCHLD
+      - If parent dies, init process adopts and reaps zombies
+
+  - id: 4
+    question: What is an Orphan Process?
+    options:
+      - id: a
+        text: A process that has no memory allocated
+      - id: b
+        text: A process whose parent has terminated before it
+      - id: c
+        text: A process that cannot access the file system
+      - id: d
+        text: A process running without any threads
+      - id: e
+        text: A process that has exceeded its time limit
+    correctAnswer: b
+    explanation: |
+      An Orphan Process is a process whose parent has terminated while the child is still running.
+
+      What happens when a parent terminates:
+      1. Child processes become orphans
+      2. The init process (PID 1) or systemd adopts them
+      3. Init becomes their new parent
+      4. Init will call wait() when they terminate (preventing zombies)
+
+      Difference from Zombie:
+      - Orphan: Parent died, child still running
+      - Zombie: Child died, parent hasn't called wait()
+
+      Orphan processes are not problematic because:
+      - They are adopted by init
+      - They can continue execution normally
+      - They will be properly cleaned up when they terminate
+
+      Example: A shell script starts a background process, then the script exits. The background process becomes an orphan adopted by init.
+
+  - id: 5
+    question: What is Interprocess Communication (IPC)?
+    options:
+      - id: a
+        text: Communication between different computers on a network
+      - id: b
+        text: Communication between the CPU and memory
+      - id: c
+        text: Mechanisms that allow processes to exchange data and synchronize their actions
+      - id: d
+        text: Communication between user and operating system
+      - id: e
+        text: Transfer of data between RAM and hard disk
+    correctAnswer: c
+    explanation: |
+      Interprocess Communication (IPC) refers to mechanisms provided by the OS that allow processes to communicate and synchronize.
+
+      Why IPC is needed:
+      - Processes have isolated address spaces
+      - Cannot directly access each other's memory
+      - Need controlled mechanisms to share data
+
+      Common IPC mechanisms:
+
+      1. Pipes: Unidirectional byte stream between related processes
+      2. Named Pipes (FIFOs): Pipes with filesystem names, unrelated processes
+      3. Message Queues: Send/receive structured messages
+      4. Shared Memory: Fastest IPC, processes share memory region
+      5. Semaphores: Synchronization primitives
+      6. Signals: Asynchronous notifications
+      7. Sockets: Network communication, also local (Unix domain sockets)
+      8. Memory-mapped files: Share files in memory
+
+      IPC is essential for:
+      - Producer-consumer problems
+      - Client-server architectures
+      - Parallel processing
+      - Modular system design
+
+  - id: 6
+    question: |
+      Consider the following IPC mechanisms:
+
+      A. Shared Memory
+      B. Message Passing
+      C. Pipes
+      D. Sockets
+
+      Which mechanism(s) require explicit synchronization by the programmer?
+    options:
+      - id: a
+        text: Only A (Shared Memory)
+      - id: b
+        text: Only B and D (Message Passing and Sockets)
+      - id: c
+        text: Only C (Pipes)
+      - id: d
+        text: All of them require explicit synchronization
+      - id: e
+        text: None of them require explicit synchronization
+    correctAnswer: a
+    explanation: |
+      Shared Memory requires explicit synchronization, while the others have built-in synchronization:
+
+      A. Shared Memory - REQUIRES explicit synchronization:
+         - Multiple processes access the same memory region
+         - No built-in protection against race conditions
+         - Programmer must use semaphores, mutexes, or other sync primitives
+         - Fastest IPC but most complex to use correctly
+
+      B. Message Passing - Built-in synchronization:
+         - Send/receive operations are atomic
+         - Messages are copied, not shared
+         - Blocking operations provide natural synchronization
+
+      C. Pipes - Built-in synchronization:
+         - Kernel manages the buffer
+         - Read blocks if pipe is empty
+         - Write blocks if pipe is full
+         - Data integrity maintained by OS
+
+      D. Sockets - Built-in synchronization:
+         - Similar to message passing
+         - Kernel handles buffering and ordering
+         - Send/receive provide synchronization points
+
+      This is why shared memory is faster (no copying) but harder to use correctly.
+
+  - id: 7
+    question: What is a Pipe in Unix/Linux?
+    options:
+      - id: a
+        text: A hardware device for data transfer
+      - id: b
+        text: A unidirectional communication channel that connects the output of one process to the input of another
+      - id: c
+        text: A type of file system
+      - id: d
+        text: A network connection between two computers
+      - id: e
+        text: A memory allocation strategy
+    correctAnswer: b
+    explanation: |
+      A Pipe is a unidirectional IPC mechanism that creates a communication channel between processes.
+
+      Characteristics:
+      - Unidirectional: Data flows in one direction only
+      - FIFO: First-In-First-Out byte stream
+      - Buffered: Kernel maintains a buffer (typically 64KB)
+      - Anonymous: No name in the filesystem (for regular pipes)
+
+      How pipes work:
+      1. pipe() system call creates two file descriptors
+      2. fd[0] for reading, fd[1] for writing
+      3. Parent forks, both have access to both ends
+      4. Each process closes the end it doesn't use
+      5. Data written to write-end appears at read-end
+
+      Shell example: ls | grep ".txt"
+      - ls writes to stdout (connected to pipe write-end)
+      - grep reads from stdin (connected to pipe read-end)
+
+      Limitations:
+      - Only between related processes (parent-child)
+      - Unidirectional (need two pipes for bidirectional)
+      - Named pipes (FIFOs) overcome the "related processes" limitation
+
+  - id: 8
+    question: What is the difference between a Short-term, Medium-term, and Long-term Scheduler?
+    options:
+      - id: a
+        text: They differ only in the programming language used to implement them
+      - id: b
+        text: Short-term selects from ready queue for CPU, Medium-term handles swapping, Long-term controls degree of multiprogramming
+      - id: c
+        text: They are three names for the same scheduler
+      - id: d
+        text: Short-term is for small processes, Long-term is for large processes
+      - id: e
+        text: They differ in the time of day they operate
+    correctAnswer: b
+    explanation: |
+      The three schedulers operate at different levels of process management:
+
+      Long-term Scheduler (Job Scheduler):
+      - Controls which jobs are admitted to the system
+      - Determines degree of multiprogramming (number of processes in memory)
+      - Executes infrequently (seconds to minutes)
+      - Balances I/O-bound and CPU-bound processes
+      - Not present in modern time-sharing systems
+
+      Medium-term Scheduler:
+      - Handles swapping processes in/out of memory
+      - Removes processes from memory to reduce multiprogramming
+      - Improves process mix or frees memory
+      - Part of the swapping mechanism
+
+      Short-term Scheduler (CPU Scheduler):
+      - Selects which ready process gets the CPU next
+      - Executes very frequently (milliseconds)
+      - Must be extremely fast
+      - Implements scheduling algorithms (FCFS, SJF, RR, etc.)
+
+      In modern systems, the short-term scheduler is most important, and virtual memory has reduced the need for medium-term scheduling.
+
+  - id: 9
+    question: What is a Context Switch?
+    options:
+      - id: a
+        text: Switching between different user accounts
+      - id: b
+        text: The process of saving the state of the current process and loading the state of another process
+      - id: c
+        text: Changing the programming context of an application
+      - id: d
+        text: Switching between different file systems
+      - id: e
+        text: Converting data from one format to another
+    correctAnswer: b
+    explanation: |
+      A Context Switch is the mechanism by which the OS switches the CPU from one process to another.
+
+      Steps in a context switch:
+      1. Save the context of the current process:
+         - Program counter
+         - CPU registers
+         - Memory management information
+         - Store in the process's PCB
+
+      2. Update the current process's PCB:
+         - Change state (Running → Ready/Waiting)
+         - Update accounting information
+
+      3. Move current process to appropriate queue
+
+      4. Select new process (scheduling decision)
+
+      5. Load the context of the new process:
+         - Restore registers from PCB
+         - Load program counter
+         - Update memory management structures
+
+      6. Update new process's PCB:
+         - Change state to Running
+
+      Overhead considerations:
+      - Context switch time is pure overhead (no useful work)
+      - Typically 1-1000 microseconds
+      - Depends on hardware support and OS complexity
+      - Cache and TLB may need flushing
+
+  - id: 10
+    question: What happens when a process calls fork()?
+    options:
+      - id: a
+        text: The process terminates immediately
+      - id: b
+        text: A new child process is created as a copy of the parent, and both continue execution from the fork() call
+      - id: c
+        text: The process is moved to a different CPU core
+      - id: d
+        text: The process's memory is doubled
+      - id: e
+        text: A new thread is created within the same process
+    correctAnswer: b
+    explanation: |
+      The fork() system call creates a new process by duplicating the calling process:
+
+      What gets copied (child receives):
+      - Copy of parent's address space (code, data, heap, stack)
+      - Copy of parent's file descriptors
+      - Copy of parent's signal handlers
+      - Same program counter (execution continues from fork)
+
+      What's different in child:
+      - New unique PID
+      - Different parent PID (PPID)
+      - Own copy of memory (copy-on-write optimization)
+      - Return value from fork() is 0
+
+      Return values:
+      - To parent: Child's PID (positive number)
+      - To child: 0
+      - On error: -1 (to parent only, no child created)
+
+      Copy-on-Write (COW):
+      - Memory pages are initially shared
+      - Actual copying occurs only when a page is modified
+      - Efficient for fork-exec pattern
+
+      Example:
+      ```c
+      pid_t pid = fork();
+      if (pid == 0) {
+          // Child process code
+      } else if (pid > 0) {
+          // Parent process code
+      } else {
+          // Error handling
+      }
+      ```
+
+  - id: 11
+    question: |
+      Consider the following statements about the exec() family of system calls:
+
+      A. exec() replaces the current process image with a new program
+      B. exec() creates a new process with a new PID
+      C. The calling process's PID remains the same after exec()
+      D. Open file descriptors are preserved across exec() by default
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only A, C, and D are correct
+      - id: c
+        text: Only B and D are correct
+      - id: d
+        text: All statements are correct
+      - id: e
+        text: Only A is correct
+    correctAnswer: b
+    explanation: |
+      The exec() family of functions replaces the current process image with a new program:
+
+      A. CORRECT - exec() loads a new program into the current process:
+         - New code, data, heap, and stack
+         - Completely replaces the previous program
+
+      B. INCORRECT - exec() does NOT create a new process:
+         - No new PID is assigned
+         - The process identity is preserved
+         - Only the program being executed changes
+
+      C. CORRECT - The PID remains the same:
+         - Parent-child relationships preserved
+         - Same entry in process table
+         - This is the key difference from fork()
+
+      D. CORRECT - File descriptors are preserved by default:
+         - Open files remain open
+         - Can be changed with close-on-exec flag (FD_CLOEXEC)
+         - Useful for I/O redirection
+
+      The fork-exec pattern:
+      1. fork() creates child with same program
+      2. Child calls exec() to run different program
+      3. Parent continues with original program
+
+  - id: 12
+    question: What is a Signal in Unix/Linux process management?
+    options:
+      - id: a
+        text: A type of network packet
+      - id: b
+        text: An asynchronous notification sent to a process to notify it of an event
+      - id: c
+        text: A synchronization primitive like a semaphore
+      - id: d
+        text: A type of shared memory region
+      - id: e
+        text: A hardware interrupt from a device
+    correctAnswer: b
+    explanation: |
+      A Signal is a software interrupt delivered to a process to notify it of an event.
+
+      Characteristics:
+      - Asynchronous: Can arrive at any time
+      - Limited information: Just a signal number
+      - Predefined set: Each signal has a specific meaning
+
+      Common signals:
+      - SIGINT (2): Interrupt (Ctrl+C)
+      - SIGKILL (9): Kill (cannot be caught or ignored)
+      - SIGTERM (15): Termination request
+      - SIGSEGV (11): Segmentation fault
+      - SIGCHLD (17): Child process terminated
+      - SIGSTOP (19): Stop process (cannot be caught)
+      - SIGCONT (18): Continue stopped process
+
+      Signal handling options:
+      1. Default action: Terminate, ignore, stop, or continue
+      2. Ignore: Process ignores the signal (except SIGKILL, SIGSTOP)
+      3. Catch: Custom signal handler function executes
+
+      Signal handling code:
+      ```c
+      void handler(int signum) {
+          // Handle signal
+      }
+      signal(SIGINT, handler);  // Register handler
+      ```
+
+  - id: 13
+    question: What is the Producer-Consumer Problem?
+    options:
+      - id: a
+        text: A problem with manufacturing processes
+      - id: b
+        text: A classic synchronization problem where producer processes create data and consumer processes use it, requiring coordination
+      - id: c
+        text: A problem with buying and selling goods
+      - id: d
+        text: A type of deadlock situation
+      - id: e
+        text: A memory allocation problem
+    correctAnswer: b
+    explanation: |
+      The Producer-Consumer Problem (Bounded Buffer Problem) is a classic synchronization problem:
+
+      Setup:
+      - Producer process(es) generate data items
+      - Consumer process(es) use/remove data items
+      - Shared buffer with limited capacity (bounded)
+
+      Synchronization requirements:
+      1. Producer must wait if buffer is full
+      2. Consumer must wait if buffer is empty
+      3. Only one process can access buffer at a time (mutual exclusion)
+
+      Solution using semaphores:
+      ```
+      semaphore mutex = 1;      // For mutual exclusion
+      semaphore empty = N;      // Count of empty slots
+      semaphore full = 0;       // Count of full slots
+
+      Producer:
+        wait(empty);            // Wait for empty slot
+        wait(mutex);            // Enter critical section
+        add item to buffer
+        signal(mutex);          // Exit critical section
+        signal(full);           // Increment full count
+
+      Consumer:
+        wait(full);             // Wait for item
+        wait(mutex);            // Enter critical section
+        remove item from buffer
+        signal(mutex);          // Exit critical section
+        signal(empty);          // Increment empty count
+      ```
+
+      Real-world examples: Print spooler, message queues, video streaming buffers.
+
+  - id: 14
+    question: What is the purpose of the wait() system call?
+    options:
+      - id: a
+        text: To make the process sleep for a specified time
+      - id: b
+        text: To suspend the parent process until one of its child processes terminates
+      - id: c
+        text: To wait for user input
+      - id: d
+        text: To wait for a file to be available
+      - id: e
+        text: To wait for network data to arrive
+    correctAnswer: b
+    explanation: |
+      The wait() system call suspends the calling process until one of its child processes terminates.
+
+      Functions in the wait family:
+      - wait(): Wait for any child to terminate
+      - waitpid(): Wait for a specific child
+      - waitid(): More flexible waiting options
+
+      What wait() does:
+      1. Suspends parent until a child terminates
+      2. Returns the PID of the terminated child
+      3. Provides exit status of the child
+      4. Cleans up the child's process table entry (reaps zombie)
+
+      Return value and status:
+      ```c
+      int status;
+      pid_t child_pid = wait(&status);
+      
+      if (WIFEXITED(status)) {
+          int exit_code = WEXITSTATUS(status);
+      }
+      if (WIFSIGNALED(status)) {
+          int signal = WTERMSIG(status);
+      }
+      ```
+
+      Why wait() is important:
+      - Prevents zombie processes
+      - Allows parent to know child's exit status
+      - Enables parent-child synchronization
+      - Required for proper resource cleanup
+
+  - id: 15
+    question: |
+      Consider the following process creation scenarios:
+
+      A. Web server creating a process for each client request
+      B. Shell executing a command typed by user
+      C. Operating system loading a program at boot time
+      D. Application spawning a helper process for background work
+
+      In which scenarios is fork() typically used in Unix/Linux?
+    options:
+      - id: a
+        text: Only A and B
+      - id: b
+        text: Only B and C
+      - id: c
+        text: A, B, and D
+      - id: d
+        text: All scenarios (A, B, C, and D)
+      - id: e
+        text: Only C
+    correctAnswer: d
+    explanation: |
+      fork() is the primary mechanism for process creation in Unix/Linux and is used in all these scenarios:
+
+      A. Web server for each client:
+         - Traditional approach: fork() for each connection
+         - Parent accepts connections, child handles request
+         - Child inherits socket file descriptor
+         - Modern servers often use threads or async I/O instead
+
+      B. Shell executing commands:
+         - Shell calls fork() to create child
+         - Child calls exec() to run the command
+         - Parent calls wait() for command completion
+         - Classic fork-exec-wait pattern
+
+      C. OS loading programs at boot:
+         - init/systemd is the first user process
+         - Uses fork-exec to start system services
+         - All user processes descend from init
+
+      D. Application helper processes:
+         - Main process forks to create worker
+         - Worker can run independently
+         - Useful for crash isolation
+         - Examples: Chrome's multi-process architecture
+
+      Alternatives to fork():
+      - vfork(): Obsolete, for exec-only children
+      - clone(): Linux-specific, creates threads or processes
+      - posix_spawn(): Combines fork-exec, more efficient
