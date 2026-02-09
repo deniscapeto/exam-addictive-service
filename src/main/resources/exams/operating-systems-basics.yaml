@@ -1,0 +1,346 @@
+id: operating-systems-basics
+title: Operating Systems Fundamentals
+description: Test your knowledge of basic operating system concepts including processes, memory management, file systems, and scheduling.
+tags:
+  - operating systems
+  - computer science
+  - systems programming
+  - fundamentals
+questions:
+  - id: 1
+    question: What is the main purpose of an Operating System?
+    options:
+      - id: a
+        text: To provide a user interface for gaming applications
+      - id: b
+        text: To act as an intermediary between users/applications and computer hardware, managing resources efficiently
+      - id: c
+        text: To compile programming languages into machine code
+      - id: d
+        text: To connect computers to the internet
+      - id: e
+        text: To store data permanently on the hard drive
+    correctAnswer: b
+    explanation: |
+      An Operating System (OS) is system software that acts as an intermediary between users/applications and computer hardware. Its main purposes are:
+
+      1. Resource Management: Efficiently allocate and manage CPU, memory, storage, and I/O devices
+      2. Abstraction: Hide hardware complexity from applications through system calls
+      3. Process Management: Create, schedule, and terminate processes
+      4. Security: Control access to resources and protect data
+      5. User Interface: Provide ways for users to interact with the system (CLI or GUI)
+
+      Examples include Windows, Linux, macOS, Android, and iOS.
+
+  - id: 2
+    question: What is a Process in operating systems?
+    options:
+      - id: a
+        text: A file stored on the hard drive
+      - id: b
+        text: A program in execution, including its code, data, and resources
+      - id: c
+        text: A hardware component of the CPU
+      - id: d
+        text: A type of memory allocation algorithm
+      - id: e
+        text: A network protocol for communication
+    correctAnswer: b
+    explanation: |
+      A Process is a program in execution. While a program is a passive entity (code stored on disk), a process is an active entity with:
+
+      - Program Code (Text Section): The executable instructions
+      - Program Counter: Points to the next instruction to execute
+      - Stack: Contains temporary data (function parameters, return addresses, local variables)
+      - Data Section: Contains global variables
+      - Heap: Memory dynamically allocated during runtime
+
+      Each process has its own address space and resources, isolated from other processes for security and stability.
+
+  - id: 3
+    question: |
+      Consider the following process states:
+
+      A. New - Process is being created
+      B. Running - Instructions are being executed
+      C. Waiting - Process is waiting for some event (I/O completion)
+      D. Ready - Process is waiting to be assigned to a processor
+      E. Terminated - Process has finished execution
+
+      Which of these are valid process states in a typical OS?
+    options:
+      - id: a
+        text: Only A, B, and E are valid
+      - id: b
+        text: Only B, C, and D are valid
+      - id: c
+        text: All states (A, B, C, D, and E) are valid
+      - id: d
+        text: Only B and E are valid
+      - id: e
+        text: Only A, B, C, and D are valid
+    correctAnswer: c
+    explanation: |
+      All five states are part of the standard 5-state process model:
+
+      1. New: The process is being created
+      2. Ready: The process is waiting in the ready queue to be assigned CPU time
+      3. Running: The process is currently executing on the CPU
+      4. Waiting (Blocked): The process is waiting for an event (I/O, signal, etc.)
+      5. Terminated: The process has finished execution
+
+      Transitions between states:
+      - New → Ready: Process admitted to ready queue
+      - Ready → Running: Scheduler dispatches process
+      - Running → Ready: Interrupt or time slice expired
+      - Running → Waiting: Process requests I/O or waits for event
+      - Waiting → Ready: I/O or event completed
+      - Running → Terminated: Process completes or is killed
+
+  - id: 4
+    question: What is the difference between a Process and a Thread?
+    options:
+      - id: a
+        text: There is no difference; they are the same concept
+      - id: b
+        text: A thread is a heavyweight unit of execution, while a process is lightweight
+      - id: c
+        text: A thread is a lightweight unit of execution within a process, sharing the process's resources
+      - id: d
+        text: A process runs in user mode, while a thread runs in kernel mode
+      - id: e
+        text: Threads cannot communicate with each other, but processes can
+    correctAnswer: c
+    explanation: |
+      A Thread is a lightweight unit of execution within a process:
+
+      Process:
+      - Has its own address space (memory)
+      - Has its own resources (files, sockets)
+      - Expensive to create and context switch
+      - Communication between processes requires IPC mechanisms
+
+      Thread:
+      - Shares the process's address space and resources
+      - Has its own stack, registers, and program counter
+      - Cheaper to create and context switch
+      - Can communicate directly through shared memory
+
+      A process can have multiple threads (multithreading), allowing concurrent execution within the same program. This is useful for parallelism and responsive applications.
+
+  - id: 5
+    question: What is Virtual Memory?
+    options:
+      - id: a
+        text: Memory that only exists in cloud storage
+      - id: b
+        text: A memory management technique that gives processes the illusion of having access to a large, contiguous address space
+      - id: c
+        text: RAM that is faster than regular memory
+      - id: d
+        text: Memory used only by virtual machines
+      - id: e
+        text: A type of cache memory in the CPU
+    correctAnswer: b
+    explanation: |
+      Virtual Memory is a memory management technique that provides an abstraction of the storage resources:
+
+      Key concepts:
+      - Each process has its own virtual address space
+      - The OS maps virtual addresses to physical addresses
+      - Allows programs to use more memory than physically available (using disk as extension)
+      - Provides memory protection between processes
+
+      Implementation:
+      - Paging: Memory divided into fixed-size pages (typically 4KB)
+      - Page Table: Maps virtual pages to physical frames
+      - Page Fault: Occurs when accessing a page not in RAM; OS loads it from disk
+      - Swap Space: Disk area used to store pages not currently in RAM
+
+      Benefits: Memory isolation, simplified memory allocation, efficient memory use, and the ability to run programs larger than physical memory.
+
+  - id: 6
+    question: What is a Deadlock in operating systems?
+    options:
+      - id: a
+        text: When a process runs faster than expected
+      - id: b
+        text: A situation where two or more processes are unable to proceed because each is waiting for resources held by the others
+      - id: c
+        text: When the CPU overheats and stops working
+      - id: d
+        text: A type of memory leak
+      - id: e
+        text: When a process terminates unexpectedly
+    correctAnswer: b
+    explanation: |
+      A Deadlock is a situation where two or more processes are blocked forever, each waiting for resources held by the others.
+
+      Four necessary conditions for deadlock (Coffman conditions):
+      1. Mutual Exclusion: Resources cannot be shared
+      2. Hold and Wait: Process holds resources while waiting for others
+      3. No Preemption: Resources cannot be forcibly taken away
+      4. Circular Wait: A circular chain of processes, each waiting for a resource held by the next
+
+      Example: Process A holds Resource 1 and waits for Resource 2. Process B holds Resource 2 and waits for Resource 1.
+
+      Handling strategies:
+      - Prevention: Ensure at least one condition cannot hold
+      - Avoidance: Use algorithms like Banker's Algorithm
+      - Detection and Recovery: Detect deadlocks and terminate/rollback processes
+      - Ignorance: Assume deadlocks are rare (used by most OSes)
+
+  - id: 7
+    question: |
+      Consider the following CPU scheduling algorithms:
+
+      A. First-Come, First-Served (FCFS)
+      B. Shortest Job First (SJF)
+      C. Round Robin (RR)
+      D. Priority Scheduling
+
+      Which algorithm(s) can cause starvation?
+    options:
+      - id: a
+        text: Only A (FCFS)
+      - id: b
+        text: Only B and D (SJF and Priority Scheduling)
+      - id: c
+        text: Only C (Round Robin)
+      - id: d
+        text: All of them can cause starvation
+      - id: e
+        text: None of them can cause starvation
+    correctAnswer: b
+    explanation: |
+      Starvation occurs when a process waits indefinitely because other processes keep getting CPU time.
+
+      Analysis of each algorithm:
+
+      FCFS (First-Come, First-Served):
+      - Cannot cause starvation - processes are served in arrival order
+      - Every process will eventually run
+
+      SJF (Shortest Job First):
+      - CAN cause starvation - if short jobs keep arriving, long jobs may never execute
+      - Solution: Aging (gradually increase priority of waiting processes)
+
+      Round Robin:
+      - Cannot cause starvation - each process gets a time slice in turn
+      - Fair allocation of CPU time
+
+      Priority Scheduling:
+      - CAN cause starvation - low-priority processes may never run if high-priority processes keep arriving
+      - Solution: Aging (gradually increase priority of waiting processes)
+
+  - id: 8
+    question: What is a File System?
+    options:
+      - id: a
+        text: A physical device that stores files
+      - id: b
+        text: A method for organizing, storing, and retrieving data on storage devices
+      - id: c
+        text: A type of database management system
+      - id: d
+        text: A network protocol for file transfer
+      - id: e
+        text: A programming language for file manipulation
+    correctAnswer: b
+    explanation: |
+      A File System is a method and data structure that the OS uses to organize and manage files on storage devices.
+
+      Key components:
+      - Files: Named collections of related data
+      - Directories: Containers that organize files hierarchically
+      - Metadata: Information about files (size, permissions, timestamps)
+      - Storage allocation: How disk space is allocated to files
+
+      Common file systems:
+      - NTFS: Windows default, supports large files, permissions, encryption
+      - ext4: Linux default, journaling, large file support
+      - APFS: macOS/iOS, optimized for SSDs, encryption
+      - FAT32: Universal compatibility, 4GB file size limit
+
+      File system operations: create, delete, open, close, read, write, seek, rename, and get/set attributes.
+
+  - id: 9
+    question: What is the purpose of a System Call?
+    options:
+      - id: a
+        text: To make phone calls from the computer
+      - id: b
+        text: To restart the operating system
+      - id: c
+        text: To provide an interface for user programs to request services from the operating system kernel
+      - id: d
+        text: To compile source code into executable files
+      - id: e
+        text: To connect to remote servers
+    correctAnswer: c
+    explanation: |
+      A System Call is the programmatic interface between user applications and the operating system kernel.
+
+      Why system calls are needed:
+      - User programs run in user mode with limited privileges
+      - The kernel runs in kernel mode with full hardware access
+      - System calls provide a controlled way to request privileged operations
+
+      Categories of system calls:
+      1. Process Control: fork(), exec(), exit(), wait()
+      2. File Management: open(), read(), write(), close()
+      3. Device Management: ioctl(), read(), write()
+      4. Information Maintenance: getpid(), time(), sleep()
+      5. Communication: pipe(), shmget(), mmap()
+
+      When a system call is made:
+      1. User program triggers software interrupt (trap)
+      2. CPU switches to kernel mode
+      3. Kernel executes the requested service
+      4. Control returns to user program in user mode
+
+  - id: 10
+    question: |
+      Consider the following statements about Context Switching:
+
+      A. It is the process of saving and restoring the state of a process
+      B. It allows multiple processes to share a single CPU
+      C. It has zero overhead and is instantaneous
+      D. The saved state is stored in the Process Control Block (PCB)
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only A, B, and D are correct
+      - id: c
+        text: All statements (A, B, C, and D) are correct
+      - id: d
+        text: Only C and D are correct
+      - id: e
+        text: Only A is correct
+    correctAnswer: b
+    explanation: |
+      Context Switching is the mechanism that allows the OS to switch between processes:
+
+      A. CORRECT - The OS saves the current process state and restores the state of another process
+
+      B. CORRECT - This enables multitasking, giving the illusion that multiple processes run simultaneously
+
+      C. INCORRECT - Context switching has overhead:
+         - Saving/restoring registers, program counter, stack pointer
+         - Updating memory management data structures
+         - Cache invalidation (memory access becomes slower)
+         - Typical time: microseconds to milliseconds
+
+      D. CORRECT - The Process Control Block (PCB) stores:
+         - Process ID
+         - Process state
+         - Program counter
+         - CPU registers
+         - Memory management information
+         - I/O status
+         - Accounting information
+
+      Context switches occur during: time slice expiration, I/O requests, system calls, or interrupts.

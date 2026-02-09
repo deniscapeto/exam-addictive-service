@@ -1,0 +1,1965 @@
+id: oauth2
+title: OAuth 2.0 Authorization Framework
+description: Comprehensive exam covering the OAuth 2.0 authorization framework as defined in RFC 6749, including roles, grant types, tokens, endpoints, client types, and security considerations.
+tags:
+  - oauth2
+  - authorization
+  - security
+  - web development
+  - api security
+  - authentication
+questions:
+  - id: 1
+    question: What is the main purpose of OAuth 2.0?
+    options:
+      - id: a
+        text: To encrypt data transmitted over the network
+      - id: b
+        text: To enable third-party applications to obtain limited access to an HTTP service without sharing credentials
+      - id: c
+        text: To replace HTTPS for secure communication
+      - id: d
+        text: To provide a database access layer for web applications
+      - id: e
+        text: To authenticate users using biometric data
+    correctAnswer: b
+    explanation: |
+      OAuth 2.0 is an authorization framework that enables third-party applications to obtain limited access to an HTTP service, either on behalf of a resource owner by orchestrating an approval interaction, or by allowing the third-party application to obtain access on its own behalf.
+
+      Key points from RFC 6749:
+      - OAuth addresses the problem of sharing credentials with third parties
+      - It introduces an authorization layer separating the client from the resource owner
+      - The client obtains an access token instead of using the resource owner's credentials
+      - Access tokens represent specific scope, lifetime, and access attributes
+
+  - id: 2
+    question: |
+      OAuth 2.0 defines four roles. Which of the following correctly identifies all four roles?
+    options:
+      - id: a
+        text: User, Application, Database, Server
+      - id: b
+        text: Resource Owner, Resource Server, Client, Authorization Server
+      - id: c
+        text: Admin, User, Developer, System
+      - id: d
+        text: Frontend, Backend, Database, Cache
+      - id: e
+        text: Sender, Receiver, Router, Gateway
+    correctAnswer: b
+    explanation: |
+      OAuth 2.0 defines four distinct roles:
+
+      1. Resource Owner: An entity capable of granting access to a protected resource. When the resource owner is a person, it is referred to as an end-user.
+
+      2. Resource Server: The server hosting the protected resources, capable of accepting and responding to protected resource requests using access tokens.
+
+      3. Client: An application making protected resource requests on behalf of the resource owner and with its authorization.
+
+      4. Authorization Server: The server issuing access tokens to the client after successfully authenticating the resource owner and obtaining authorization.
+
+      The authorization server may be the same server as the resource server or a separate entity.
+
+  - id: 3
+    question: What is a Resource Owner in OAuth 2.0?
+    options:
+      - id: a
+        text: The server that stores the protected resources
+      - id: b
+        text: The application requesting access to resources
+      - id: c
+        text: An entity capable of granting access to a protected resource
+      - id: d
+        text: The server that issues access tokens
+      - id: e
+        text: A database administrator
+    correctAnswer: c
+    explanation: |
+      A Resource Owner is an entity capable of granting access to a protected resource. When the resource owner is a person, it is referred to as an end-user.
+
+      For example:
+      - A user who owns photos on a photo-sharing service
+      - A user who has data stored in a cloud service
+      - A person whose profile information is stored on a social network
+
+      The resource owner can grant access to a third-party application (client) to access their protected resources without sharing their credentials with the client.
+
+  - id: 4
+    question: What is the role of the Authorization Server in OAuth 2.0?
+    options:
+      - id: a
+        text: To store and serve protected resources
+      - id: b
+        text: To make requests on behalf of the resource owner
+      - id: c
+        text: To issue access tokens to the client after authenticating the resource owner and obtaining authorization
+      - id: d
+        text: To encrypt all communication between parties
+      - id: e
+        text: To validate user passwords
+    correctAnswer: c
+    explanation: |
+      The Authorization Server is responsible for:
+      1. Authenticating the resource owner
+      2. Obtaining authorization from the resource owner
+      3. Issuing access tokens to the client
+
+      The authorization server issues access tokens to the client after successfully authenticating the resource owner and obtaining authorization. It may be the same server as the resource server or a separate entity.
+
+      A single authorization server may issue access tokens accepted by multiple resource servers.
+
+  - id: 5
+    question: |
+      Consider the following statements about OAuth 2.0 Clients:
+
+      A. A client is an application making protected resource requests
+      B. The term "client" implies a specific implementation (e.g., server-based)
+      C. A client acts on behalf of the resource owner
+      D. A client must have the resource owner's authorization
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only A, C, and D are correct
+      - id: c
+        text: All statements are correct
+      - id: d
+        text: Only B and D are correct
+      - id: e
+        text: Only A is correct
+    correctAnswer: b
+    explanation: |
+      Analysis of each statement:
+
+      A. CORRECT - A client is an application making protected resource requests on behalf of the resource owner.
+
+      B. INCORRECT - RFC 6749 explicitly states: "The term 'client' does not imply any particular implementation characteristics (e.g., whether the application executes on a server, a desktop, or other devices)."
+
+      C. CORRECT - The client acts on behalf of the resource owner and with their authorization.
+
+      D. CORRECT - The client must have the resource owner's authorization to access protected resources.
+
+      The client can be a web application, user-agent-based application, or native application.
+
+  - id: 6
+    question: What is an Access Token in OAuth 2.0?
+    options:
+      - id: a
+        text: The resource owner's username and password
+      - id: b
+        text: A string representing an authorization issued to the client, used to access protected resources
+      - id: c
+        text: A session cookie for web applications
+      - id: d
+        text: An encryption key for secure communication
+      - id: e
+        text: A unique identifier for the client application
+    correctAnswer: b
+    explanation: |
+      An Access Token is a credential used to access protected resources. It is a string representing an authorization issued to the client.
+
+      Key characteristics:
+      - Usually opaque to the client
+      - Represents specific scope, lifetime, and access attributes
+      - Granted by the resource owner and enforced by resource server and authorization server
+      - Provides an abstraction layer, replacing credentials with a single token
+
+      Access tokens can have different formats, structures, and methods of utilization based on the resource server's security requirements. The token may be an identifier to retrieve authorization information or may self-contain the authorization information (like a JWT).
+
+  - id: 7
+    question: What is the purpose of a Refresh Token in OAuth 2.0?
+    options:
+      - id: a
+        text: To encrypt the access token
+      - id: b
+        text: To obtain new access tokens when the current one expires or to get tokens with narrower scope
+      - id: c
+        text: To authenticate the resource owner
+      - id: d
+        text: To validate the client's identity
+      - id: e
+        text: To revoke existing access tokens
+    correctAnswer: b
+    explanation: |
+      A Refresh Token is a credential used to obtain new access tokens. Key points:
+
+      1. Issued optionally by the authorization server
+      2. Used when the current access token becomes invalid or expires
+      3. Can obtain additional access tokens with identical or narrower scope
+      4. Intended for use only with authorization servers (never sent to resource servers)
+      5. Unlike access tokens, refresh tokens are long-lasting credentials
+
+      The refresh token allows the client to obtain new access tokens without requiring the resource owner to re-authenticate, providing a better user experience while maintaining security.
+
+  - id: 8
+    question: |
+      OAuth 2.0 defines four grant types. Which of the following is NOT one of them?
+    options:
+      - id: a
+        text: Authorization Code
+      - id: b
+        text: Implicit
+      - id: c
+        text: Resource Owner Password Credentials
+      - id: d
+        text: Client Credentials
+      - id: e
+        text: Session Token
+    correctAnswer: e
+    explanation: |
+      OAuth 2.0 defines four grant types:
+
+      1. Authorization Code: Used to obtain both access tokens and refresh tokens, optimized for confidential clients.
+
+      2. Implicit: Simplified authorization code flow optimized for clients implemented in a browser using a scripting language.
+
+      3. Resource Owner Password Credentials: Used when there is high trust between the resource owner and client.
+
+      4. Client Credentials: Used when the client is acting on its own behalf.
+
+      "Session Token" is NOT a standard OAuth 2.0 grant type. OAuth 2.0 also provides an extensibility mechanism for defining additional grant types.
+
+  - id: 9
+    question: What is the Authorization Code grant type best suited for?
+    options:
+      - id: a
+        text: Browser-based JavaScript applications
+      - id: b
+        text: Confidential clients capable of securely storing credentials
+      - id: c
+        text: Mobile applications without backend servers
+      - id: d
+        text: Machine-to-machine communication
+      - id: e
+        text: Single-page applications without server components
+    correctAnswer: b
+    explanation: |
+      The Authorization Code grant type is optimized for confidential clients. It is used to obtain both access tokens and refresh tokens.
+
+      Key characteristics:
+      - The client must be capable of interacting with the resource owner's user-agent
+      - The client must be capable of receiving incoming requests via redirection from the authorization server
+      - The authorization code is transmitted to the client via the user-agent
+      - The client exchanges the code for tokens directly with the authorization server
+
+      Benefits:
+      - The access token is transmitted directly to the client without passing through the user-agent
+      - The authorization server can authenticate the client
+      - Provides the highest level of security among the grant types
+
+  - id: 10
+    question: How does the Implicit grant type differ from the Authorization Code grant type?
+    options:
+      - id: a
+        text: It requires more round trips to the authorization server
+      - id: b
+        text: The client receives an access token directly without an intermediate authorization code
+      - id: c
+        text: It is more secure than the Authorization Code grant
+      - id: d
+        text: It always issues refresh tokens
+      - id: e
+        text: It requires client authentication
+    correctAnswer: b
+    explanation: |
+      The Implicit grant type is a simplified authorization code flow:
+
+      Key differences from Authorization Code:
+      1. The client is issued an access token directly (no intermediate authorization code)
+      2. No client authentication is performed
+      3. Refresh tokens are NOT issued
+      4. Access token is exposed to the resource owner and potentially other applications
+
+      It was designed for:
+      - Public clients implemented in a browser using a scripting language (like JavaScript)
+      - Clients that cannot securely store credentials
+
+      Trade-off: Improved responsiveness and efficiency but reduced security compared to Authorization Code grant.
+
+      Note: The Implicit grant is now considered deprecated in favor of Authorization Code with PKCE for public clients.
+
+  - id: 11
+    question: When should the Resource Owner Password Credentials grant type be used?
+    options:
+      - id: a
+        text: For all web applications
+      - id: b
+        text: Only when there is high trust between the resource owner and the client
+      - id: c
+        text: For third-party applications accessing user data
+      - id: d
+        text: When the client cannot store credentials securely
+      - id: e
+        text: For browser-based applications
+    correctAnswer: b
+    explanation: |
+      The Resource Owner Password Credentials grant should only be used when:
+
+      1. There is a high degree of trust between the resource owner and the client
+      2. The client is part of the device operating system or a highly privileged application
+      3. Other authorization grant types are not available
+
+      Characteristics:
+      - The resource owner provides username and password directly to the client
+      - Used to migrate existing clients from direct authentication to OAuth
+      - The credentials are used for a single request and exchanged for an access token
+      - Can eliminate the need to store credentials by using long-lived access/refresh tokens
+
+      Warning: This grant type carries higher risk because it maintains the password anti-pattern that OAuth seeks to avoid.
+
+  - id: 12
+    question: What is the Client Credentials grant type used for?
+    options:
+      - id: a
+        text: When the user needs to authenticate with username and password
+      - id: b
+        text: When the client is acting on its own behalf, not on behalf of a user
+      - id: c
+        text: For browser-based single-page applications
+      - id: d
+        text: When refresh tokens are required
+      - id: e
+        text: For mobile native applications
+    correctAnswer: b
+    explanation: |
+      The Client Credentials grant type is used when:
+
+      1. The client is acting on its own behalf (the client is also the resource owner)
+      2. The authorization scope is limited to protected resources under the client's control
+      3. Access is to resources previously arranged with the authorization server
+
+      Characteristics:
+      - MUST only be used by confidential clients
+      - Client authenticates with its own credentials
+      - No user involvement required
+      - Typically used for machine-to-machine (M2M) communication
+
+      Use cases:
+      - Microservices communicating with each other
+      - Backend services accessing APIs
+      - Batch processing jobs
+
+  - id: 13
+    question: |
+      Consider the abstract OAuth 2.0 protocol flow. What is the correct order of steps?
+
+      A. Client receives authorization grant from resource owner
+      B. Client requests authorization from resource owner
+      C. Client requests access token from authorization server
+      D. Client receives access token
+      E. Client accesses protected resource
+      F. Resource server serves the request
+    options:
+      - id: a
+        text: A, B, C, D, E, F
+      - id: b
+        text: B, A, C, D, E, F
+      - id: c
+        text: C, D, A, B, E, F
+      - id: d
+        text: B, C, A, D, E, F
+      - id: e
+        text: E, F, B, A, C, D
+    correctAnswer: b
+    explanation: |
+      The correct OAuth 2.0 abstract protocol flow:
+
+      1. (B) The client requests authorization from the resource owner
+      2. (A) The client receives an authorization grant (credential representing the resource owner's authorization)
+      3. (C) The client requests an access token by authenticating with the authorization server and presenting the authorization grant
+      4. (D) The authorization server authenticates the client, validates the grant, and issues an access token
+      5. (E) The client requests the protected resource from the resource server, presenting the access token
+      6. (F) The resource server validates the access token and serves the request
+
+      The preferred method is to use the authorization server as an intermediary between the client and resource owner.
+
+  - id: 14
+    question: What are the two client types defined in OAuth 2.0?
+    options:
+      - id: a
+        text: Public and Private
+      - id: b
+        text: Confidential and Public
+      - id: c
+        text: Trusted and Untrusted
+      - id: d
+        text: Internal and External
+      - id: e
+        text: Secure and Insecure
+    correctAnswer: b
+    explanation: |
+      OAuth 2.0 defines two client types based on their ability to authenticate securely:
+
+      1. Confidential Clients:
+         - Capable of maintaining the confidentiality of their credentials
+         - Examples: Web applications running on a secure server
+         - Can securely authenticate with the authorization server
+
+      2. Public Clients:
+         - Incapable of maintaining the confidentiality of their credentials
+         - Examples: Native applications, browser-based applications
+         - Cannot securely store client secrets
+         - Cannot reliably authenticate with the authorization server
+
+      The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials.
+
+  - id: 15
+    question: Which of the following is an example of a Confidential Client?
+    options:
+      - id: a
+        text: A JavaScript application running entirely in the browser
+      - id: b
+        text: A native mobile application installed on a user's phone
+      - id: c
+        text: A web application running on a secure server with restricted access to credentials
+      - id: d
+        text: A desktop application distributed to end users
+      - id: e
+        text: A browser extension
+    correctAnswer: c
+    explanation: |
+      A Confidential Client is one that can maintain the confidentiality of its credentials.
+
+      Web Application (Confidential):
+      - Runs on a web server
+      - Client credentials are stored on the server
+      - Not exposed to or accessible by the resource owner
+      - Can securely authenticate with the authorization server
+
+      Public Clients (Cannot maintain credential confidentiality):
+      - Browser-based applications (JavaScript in browser)
+      - Native applications (mobile apps, desktop apps)
+      - Any application where code runs on the user's device
+
+      The key distinction is whether the client can securely store and protect its credentials from unauthorized access.
+
+  - id: 16
+    question: What is a Client Identifier in OAuth 2.0?
+    options:
+      - id: a
+        text: The client's secret password
+      - id: b
+        text: A unique string representing the client's registration information, not a secret
+      - id: c
+        text: An encrypted token for client authentication
+      - id: d
+        text: The client's IP address
+      - id: e
+        text: A session identifier for the client
+    correctAnswer: b
+    explanation: |
+      A Client Identifier (client_id) is:
+
+      - A unique string representing the registration information provided by the client
+      - Issued by the authorization server during client registration
+      - NOT a secret - it is exposed to the resource owner
+      - MUST NOT be used alone for client authentication
+      - Unique to the authorization server
+
+      Important points:
+      - The size of the identifier is left undefined by the specification
+      - Clients should avoid making assumptions about identifier size
+      - The authorization server should document the size of identifiers it issues
+
+  - id: 17
+    question: |
+      What HTTP authentication scheme can confidential clients use to authenticate with the authorization server?
+    options:
+      - id: a
+        text: OAuth authentication
+      - id: b
+        text: HTTP Basic authentication
+      - id: c
+        text: Digest authentication only
+      - id: d
+        text: Bearer authentication
+      - id: e
+        text: No authentication is required
+    correctAnswer: b
+    explanation: |
+      Confidential clients with a client password MAY use HTTP Basic authentication to authenticate with the authorization server.
+
+      How it works:
+      1. The client_id is encoded using application/x-www-form-urlencoded
+      2. The encoded value is used as the username
+      3. The client_secret is encoded the same way and used as the password
+      4. These are combined in the Authorization header
+
+      Example:
+      Authorization: Basic czZCaGRSa3F0Mzo3RmpmcDBaQnIxS3REUmJuZlZkbUl3
+
+      Alternative: Including client credentials in the request body (client_id and client_secret parameters), but this is NOT RECOMMENDED and should be limited to clients unable to use HTTP Basic authentication.
+
+  - id: 18
+    question: What are the two main endpoints on the Authorization Server?
+    options:
+      - id: a
+        text: Login endpoint and Logout endpoint
+      - id: b
+        text: Authorization endpoint and Token endpoint
+      - id: c
+        text: Register endpoint and Validate endpoint
+      - id: d
+        text: User endpoint and Client endpoint
+      - id: e
+        text: Request endpoint and Response endpoint
+    correctAnswer: b
+    explanation: |
+      The authorization server provides two main endpoints:
+
+      1. Authorization Endpoint:
+         - Used by the client to obtain authorization from the resource owner
+         - Via user-agent redirection
+         - Must verify the identity of the resource owner
+         - Must require TLS
+
+      2. Token Endpoint:
+         - Used by the client to exchange an authorization grant for an access token
+         - Typically with client authentication
+         - Used with every grant type except Implicit
+         - Must require TLS
+
+      Additionally, there is a client endpoint:
+      - Redirection Endpoint: Used by the authorization server to return responses to the client via the resource owner's user-agent
+
+  - id: 19
+    question: What is the Redirection Endpoint in OAuth 2.0?
+    options:
+      - id: a
+        text: An endpoint on the authorization server for redirecting users
+      - id: b
+        text: An endpoint on the client used by the authorization server to return authorization responses
+      - id: c
+        text: An endpoint on the resource server for resource access
+      - id: d
+        text: An endpoint for logging errors
+      - id: e
+        text: An endpoint for token revocation
+    correctAnswer: b
+    explanation: |
+      The Redirection Endpoint (redirect_uri) is:
+
+      - A client endpoint
+      - Used by the authorization server to return responses containing authorization credentials
+      - The authorization server redirects the resource owner's user-agent back to this endpoint
+
+      Requirements:
+      - Must be an absolute URI
+      - May include a query component (must be retained when adding parameters)
+      - Must NOT include a fragment component
+      - Should require TLS when response type is "code" or "token"
+
+      Registration:
+      - Public clients MUST register their redirection endpoint
+      - Confidential clients using implicit grant MUST register
+      - All clients SHOULD register their redirection endpoint
+
+  - id: 20
+    question: |
+      In the Authorization Code flow, what parameter MUST be included in the authorization request?
+    options:
+      - id: a
+        text: access_token
+      - id: b
+        text: response_type with value "code"
+      - id: c
+        text: refresh_token
+      - id: d
+        text: grant_type
+      - id: e
+        text: token_type
+    correctAnswer: b
+    explanation: |
+      In the Authorization Code flow, the authorization request MUST include:
+
+      Required parameters:
+      - response_type: MUST be set to "code"
+      - client_id: The client identifier
+
+      Optional parameters:
+      - redirect_uri: If multiple URIs registered or none registered
+      - scope: The scope of access request
+      - state: RECOMMENDED for CSRF protection
+
+      Example authorization request:
+      GET /authorize?response_type=code&client_id=s6BhdRkqt3&state=xyz
+          &redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb
+
+      The response_type parameter tells the authorization server which grant type the client is requesting.
+
+  - id: 21
+    question: What is the purpose of the "state" parameter in OAuth 2.0?
+    options:
+      - id: a
+        text: To specify the user's location
+      - id: b
+        text: To maintain state between request and callback, primarily for CSRF protection
+      - id: c
+        text: To indicate the current status of the token
+      - id: d
+        text: To specify the token expiration time
+      - id: e
+        text: To encode the access token
+    correctAnswer: b
+    explanation: |
+      The "state" parameter serves critical security and functionality purposes:
+
+      1. CSRF Protection (Primary purpose):
+         - Contains a non-guessable value bound to user-agent's authenticated state
+         - Prevents cross-site request forgery attacks
+         - Client verifies the state value when receiving the callback
+
+      2. Maintaining State:
+         - Used to maintain state between the authorization request and callback
+         - The authorization server includes this value when redirecting back to the client
+
+      Recommendations:
+      - SHOULD be used for preventing CSRF
+      - The binding value MUST contain a non-guessable value
+      - The user-agent's authenticated state MUST be kept in a location protected by same-origin policy
+
+  - id: 22
+    question: |
+      In the Authorization Code flow, what does the authorization server return in the authorization response?
+    options:
+      - id: a
+        text: The access token directly
+      - id: b
+        text: An authorization code that can be exchanged for an access token
+      - id: c
+        text: The refresh token
+      - id: d
+        text: The user's credentials
+      - id: e
+        text: The client secret
+    correctAnswer: b
+    explanation: |
+      In the Authorization Code flow, the authorization response includes:
+
+      1. code (REQUIRED):
+         - The authorization code generated by the authorization server
+         - MUST expire shortly after issuance (recommended: max 10 minutes)
+         - MUST NOT be used more than once
+         - Bound to the client identifier and redirection URI
+
+      2. state (REQUIRED if present in request):
+         - The exact value received from the client
+
+      Example response:
+      HTTP/1.1 302 Found
+      Location: https://client.example.com/cb?code=SplxlOBeZQQYbYS6WxSbIA&state=xyz
+
+      The client then exchanges this code for an access token at the token endpoint.
+
+  - id: 23
+    question: What is the maximum recommended lifetime for an authorization code?
+    options:
+      - id: a
+        text: 1 hour
+      - id: b
+        text: 24 hours
+      - id: c
+        text: 10 minutes
+      - id: d
+        text: 1 week
+      - id: e
+        text: No limit
+    correctAnswer: c
+    explanation: |
+      RFC 6749 recommends a maximum authorization code lifetime of 10 minutes.
+
+      Key requirements for authorization codes:
+      1. MUST expire shortly after issuance
+      2. Maximum 10 minutes RECOMMENDED
+      3. MUST NOT be used more than once
+      4. If used more than once:
+         - Authorization server MUST deny the request
+         - SHOULD revoke all tokens previously issued based on that code
+
+      Reasons for short lifetime:
+      - Mitigates risk of code leakage
+      - Reduces window for attack
+      - The code is transmitted via user-agent redirections and could be exposed
+
+  - id: 24
+    question: |
+      When exchanging an authorization code for an access token, which parameter is REQUIRED in the token request?
+    options:
+      - id: a
+        text: response_type
+      - id: b
+        text: grant_type with value "authorization_code"
+      - id: c
+        text: token_type
+      - id: d
+        text: state
+      - id: e
+        text: scope (always required)
+    correctAnswer: b
+    explanation: |
+      The token request in the Authorization Code flow MUST include:
+
+      Required parameters:
+      - grant_type: MUST be set to "authorization_code"
+      - code: The authorization code received from the authorization server
+      - redirect_uri: REQUIRED if included in authorization request (values must be identical)
+      - client_id: REQUIRED if client is not authenticating
+
+      Example token request:
+      POST /token HTTP/1.1
+      Host: server.example.com
+      Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+      Content-Type: application/x-www-form-urlencoded
+
+      grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA
+      &redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb
+
+  - id: 25
+    question: In the Implicit grant flow, what parameter must response_type be set to?
+    options:
+      - id: a
+        text: code
+      - id: b
+        text: token
+      - id: c
+        text: implicit
+      - id: d
+        text: access_token
+      - id: e
+        text: bearer
+    correctAnswer: b
+    explanation: |
+      In the Implicit grant flow, the response_type parameter MUST be set to "token".
+
+      Authorization request parameters:
+      - response_type: REQUIRED, must be "token"
+      - client_id: REQUIRED
+      - redirect_uri: OPTIONAL
+      - scope: OPTIONAL
+      - state: RECOMMENDED
+
+      Key differences from Authorization Code:
+      - Access token is returned directly in the redirect URI fragment
+      - No authorization code is issued
+      - No token endpoint request is needed
+      - Refresh tokens are NOT issued
+
+  - id: 26
+    question: |
+      In the Implicit grant flow, how is the access token delivered to the client?
+    options:
+      - id: a
+        text: In the response body of a POST request
+      - id: b
+        text: In the URI fragment of the redirection URI
+      - id: c
+        text: In a cookie
+      - id: d
+        text: In the Authorization header
+      - id: e
+        text: Via a separate API call
+    correctAnswer: b
+    explanation: |
+      In the Implicit grant flow, the access token is delivered in the URI fragment:
+
+      Example response:
+      HTTP/1.1 302 Found
+      Location: http://example.com/cb#access_token=2YotnFZFEjr1zCsicMWpAA
+                &state=xyz&token_type=example&expires_in=3600
+
+      Why the fragment?
+      - The fragment is not sent to the web server when following the redirect
+      - The user-agent retains the fragment information locally
+      - A script on the page extracts the token from the fragment
+
+      Security consideration:
+      - The access token may be exposed to the resource owner
+      - May be exposed to other applications with access to the user-agent
+
+  - id: 27
+    question: Why does the Implicit grant NOT issue refresh tokens?
+    options:
+      - id: a
+        text: Refresh tokens are deprecated in OAuth 2.0
+      - id: b
+        text: Public clients cannot securely store refresh tokens, and the flow lacks client authentication
+      - id: c
+        text: Refresh tokens are only used in enterprise applications
+      - id: d
+        text: The specification forgot to include them
+      - id: e
+        text: Refresh tokens would make the flow too complex
+    correctAnswer: b
+    explanation: |
+      The Implicit grant does NOT issue refresh tokens for security reasons:
+
+      1. No client authentication:
+         - In the implicit flow, the authorization server does not authenticate the client
+         - Client identity can only be verified via the redirection URI
+
+      2. Token exposure:
+         - Access token is transmitted in the URI fragment
+         - May be exposed to the resource owner or other applications
+
+      3. Security risk:
+         - Refresh tokens are long-lasting credentials
+         - Without client authentication, a leaked refresh token could be used by anyone
+         - Public clients cannot securely store refresh tokens
+
+      When the access token expires, the authorization process must be repeated.
+
+  - id: 28
+    question: |
+      In the Resource Owner Password Credentials grant, what parameters are REQUIRED in the token request?
+    options:
+      - id: a
+        text: code and redirect_uri
+      - id: b
+        text: grant_type, username, and password
+      - id: c
+        text: response_type and client_id
+      - id: d
+        text: access_token and refresh_token
+      - id: e
+        text: state and scope
+    correctAnswer: b
+    explanation: |
+      The Resource Owner Password Credentials grant requires:
+
+      Required parameters:
+      - grant_type: MUST be set to "password"
+      - username: The resource owner's username
+      - password: The resource owner's password
+
+      Optional parameters:
+      - scope: The scope of the access request
+
+      Example:
+      POST /token HTTP/1.1
+      Host: server.example.com
+      Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+      Content-Type: application/x-www-form-urlencoded
+
+      grant_type=password&username=johndoe&password=A3ddj3w
+
+      The authorization server MUST protect the endpoint against brute force attacks.
+
+  - id: 29
+    question: |
+      In the Client Credentials grant, what parameter must grant_type be set to?
+    options:
+      - id: a
+        text: password
+      - id: b
+        text: authorization_code
+      - id: c
+        text: client_credentials
+      - id: d
+        text: implicit
+      - id: e
+        text: refresh_token
+    correctAnswer: c
+    explanation: |
+      In the Client Credentials grant, grant_type MUST be set to "client_credentials".
+
+      Token request parameters:
+      - grant_type: REQUIRED, must be "client_credentials"
+      - scope: OPTIONAL
+
+      Requirements:
+      - The client MUST authenticate with the authorization server
+      - MUST only be used by confidential clients
+      - A refresh token SHOULD NOT be included in the response
+
+      Example:
+      POST /token HTTP/1.1
+      Host: server.example.com
+      Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+      Content-Type: application/x-www-form-urlencoded
+
+      grant_type=client_credentials
+
+  - id: 30
+    question: What does a successful access token response include?
+    options:
+      - id: a
+        text: Only the access_token
+      - id: b
+        text: access_token, token_type (required), and optionally expires_in, refresh_token, scope
+      - id: c
+        text: username and password
+      - id: d
+        text: Only the authorization code
+      - id: e
+        text: client_id and client_secret
+    correctAnswer: b
+    explanation: |
+      A successful access token response includes:
+
+      Required parameters:
+      - access_token: The access token issued by the authorization server
+      - token_type: The type of token issued (e.g., "Bearer"), case insensitive
+
+      Recommended parameters:
+      - expires_in: Lifetime in seconds of the access token
+
+      Optional parameters:
+      - refresh_token: Can be used to obtain new access tokens
+      - scope: If different from requested scope (REQUIRED in this case)
+
+      Example response:
+      HTTP/1.1 200 OK
+      Content-Type: application/json;charset=UTF-8
+      Cache-Control: no-store
+      Pragma: no-cache
+
+      {
+        "access_token":"2YotnFZFEjr1zCsicMWpAA",
+        "token_type":"Bearer",
+        "expires_in":3600,
+        "refresh_token":"tGzv3JOkF0XG5Qx2TlKWIA"
+      }
+
+  - id: 31
+    question: |
+      What HTTP headers MUST be included in a response containing tokens?
+    options:
+      - id: a
+        text: Content-Type only
+      - id: b
+        text: "Cache-Control: no-store and Pragma: no-cache"
+      - id: c
+        text: Authorization header
+      - id: d
+        text: X-Token-Type header
+      - id: e
+        text: No special headers required
+    correctAnswer: b
+    explanation: |
+      The authorization server MUST include specific cache control headers:
+
+      Required headers:
+      - Cache-Control: no-store
+      - Pragma: no-cache
+
+      These headers MUST be included in any response containing:
+      - Tokens
+      - Credentials
+      - Other sensitive information
+
+      Purpose:
+      - Prevent caching of sensitive token data
+      - Protect against token leakage through cached responses
+      - Ensure tokens are not stored in browser cache or proxy servers
+
+      Example:
+      HTTP/1.1 200 OK
+      Content-Type: application/json;charset=UTF-8
+      Cache-Control: no-store
+      Pragma: no-cache
+
+  - id: 32
+    question: What is the "scope" parameter used for in OAuth 2.0?
+    options:
+      - id: a
+        text: To specify the geographic location of the request
+      - id: b
+        text: To specify the access permissions being requested or granted
+      - id: c
+        text: To indicate the time zone
+      - id: d
+        text: To specify the programming language
+      - id: e
+        text: To indicate the protocol version
+    correctAnswer: b
+    explanation: |
+      The "scope" parameter is used to specify access permissions:
+
+      In requests:
+      - Client specifies desired scope of access
+      - Space-delimited, case-sensitive strings
+      - Strings are defined by the authorization server
+
+      In responses:
+      - Authorization server informs client of the scope granted
+      - If different from requested, MUST be included in response
+
+      Characteristics:
+      - Order of scope values does not matter
+      - Each string adds an additional access range
+
+      Example scopes: "read write delete", "profile email", "openid"
+
+      The authorization server MAY fully or partially ignore the scope requested by the client.
+
+  - id: 33
+    question: |
+      How should a client request a new access token using a refresh token?
+    options:
+      - id: a
+        text: Send a GET request to the authorization endpoint
+      - id: b
+        text: Send a POST request to the token endpoint with grant_type=refresh_token
+      - id: c
+        text: Include the refresh token in the Authorization header
+      - id: d
+        text: Use the implicit grant flow
+      - id: e
+        text: Request a new authorization code
+    correctAnswer: b
+    explanation: |
+      To refresh an access token, the client sends a POST request to the token endpoint:
+
+      Required parameters:
+      - grant_type: MUST be set to "refresh_token"
+      - refresh_token: The refresh token issued to the client
+
+      Optional parameters:
+      - scope: Must not exceed originally granted scope
+
+      Example:
+      POST /token HTTP/1.1
+      Host: server.example.com
+      Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+      Content-Type: application/x-www-form-urlencoded
+
+      grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
+
+      The response may include a new refresh token, in which case the client MUST discard the old one.
+
+  - id: 34
+    question: What is a Bearer Token in OAuth 2.0?
+    options:
+      - id: a
+        text: A token that can only be used once
+      - id: b
+        text: A token where possession of the token is sufficient to access protected resources
+      - id: c
+        text: A token that must be signed by the client
+      - id: d
+        text: A token that requires additional credentials
+      - id: e
+        text: A token used only for authentication
+    correctAnswer: b
+    explanation: |
+      A Bearer Token is an access token type defined in RFC 6750:
+
+      Characteristics:
+      - Any party in possession of the token can use it
+      - No proof of cryptographic key possession required
+      - Simply including the token string in the request is sufficient
+
+      Usage example:
+      GET /resource/1 HTTP/1.1
+      Host: example.com
+      Authorization: Bearer mF_9.B5f-4.1JqM
+
+      Security implications:
+      - Must be protected in transit and storage
+      - Must only be transmitted over TLS
+      - Bearer tokens should be short-lived
+      - More susceptible to theft than other token types
+
+  - id: 35
+    question: |
+      Consider the following statements about TLS requirements in OAuth 2.0:
+
+      A. TLS is required for the authorization endpoint
+      B. TLS is required for the token endpoint
+      C. TLS is optional for redirection endpoints
+      D. TLS should be used when transmitting clear-text credentials
+
+      Which statements are correct according to RFC 6749?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only C is correct
+      - id: c
+        text: A, B, and D are correct
+      - id: d
+        text: All statements are correct
+      - id: e
+        text: Only D is correct
+    correctAnswer: c
+    explanation: |
+      TLS requirements in OAuth 2.0:
+
+      A. CORRECT - The authorization server MUST require TLS for the authorization endpoint.
+
+      B. CORRECT - The authorization server MUST require TLS for the token endpoint.
+
+      C. INCORRECT - The redirection endpoint SHOULD require TLS when response type is "code" or "token", or when sensitive credentials are transmitted.
+
+      D. CORRECT - TLS is particularly critical when transmitting clear-text credentials.
+
+      Additional TLS requirements:
+      - Requests containing tokens, credentials, or sensitive information must use TLS
+      - Client must validate the authorization server's TLS certificate
+      - Lack of transport-layer security can severely impact security
+
+  - id: 36
+    question: What is Cross-Site Request Forgery (CSRF) in the context of OAuth 2.0?
+    options:
+      - id: a
+        text: A type of SQL injection attack
+      - id: b
+        text: An attack where an attacker causes the user-agent to follow a malicious URI to inject their own authorization code or access token
+      - id: c
+        text: A denial of service attack
+      - id: d
+        text: A man-in-the-middle attack
+      - id: e
+        text: A buffer overflow attack
+    correctAnswer: b
+    explanation: |
+      CSRF in OAuth 2.0 context:
+
+      Attack mechanism:
+      - Attacker causes victim's user-agent to follow a malicious URI
+      - Usually via misleading link, image, or redirection
+      - Targets a trusting server with an established session
+
+      OAuth-specific risks:
+      1. Attack on client's redirection URI:
+         - Attacker injects their own authorization code or access token
+         - Client uses attacker's token instead of victim's
+         - Victim's data may be saved to attacker's account
+
+      2. Attack on authorization endpoint:
+         - Attacker obtains authorization without user's awareness
+
+      Prevention:
+      - Use the "state" parameter
+      - Bind request to user-agent's authenticated state
+      - Verify state value in callback
+
+  - id: 37
+    question: How should clients protect against CSRF attacks in OAuth 2.0?
+    options:
+      - id: a
+        text: By using longer access tokens
+      - id: b
+        text: By implementing CSRF protection using the "state" parameter bound to user-agent's authenticated state
+      - id: c
+        text: By encrypting all requests
+      - id: d
+        text: By using shorter token lifetimes
+      - id: e
+        text: By avoiding the use of refresh tokens
+    correctAnswer: b
+    explanation: |
+      CSRF protection in OAuth 2.0:
+
+      The "state" parameter approach:
+      1. Generate a non-guessable value
+      2. Bind it to the user-agent's authenticated state (e.g., session cookie hash)
+      3. Include it in the authorization request
+      4. Verify the value when receiving the callback
+
+      Requirements:
+      - Binding value MUST contain a non-guessable value
+      - User-agent's authenticated state MUST be protected by same-origin policy
+      - Must be accessible only to the client and user-agent
+
+      Implementation:
+      - Store state in session
+      - Verify returned state matches stored value
+      - Reject requests with missing or mismatched state
+
+  - id: 38
+    question: What is Clickjacking in the context of OAuth 2.0?
+    options:
+      - id: a
+        text: An attack that intercepts mouse clicks
+      - id: b
+        text: An attack where the authorization page is loaded in a transparent iframe to trick users into clicking authorization buttons
+      - id: c
+        text: An attack that modifies URL parameters
+      - id: d
+        text: An attack that steals cookies
+      - id: e
+        text: An attack that modifies response headers
+    correctAnswer: b
+    explanation: |
+      Clickjacking in OAuth 2.0:
+
+      Attack mechanism:
+      1. Attacker registers a legitimate client
+      2. Creates a malicious site with authorization page in transparent iframe
+      3. Places dummy buttons over the real authorization buttons
+      4. User clicks visible dummy button but actually clicks hidden authorization button
+      5. Attacker's client gains authorization without user's knowledge
+
+      Prevention:
+      - Native applications SHOULD use external browsers instead of embedded browsers
+      - Use "X-Frame-Options" header with "deny" or "sameorigin"
+      - Use JavaScript frame-busting techniques (limited effectiveness)
+      - Content Security Policy frame-ancestors directive
+
+  - id: 39
+    question: |
+      What security consideration applies to the authorization code?
+    options:
+      - id: a
+        text: It should be very long (at least 1000 characters)
+      - id: b
+        text: It should be transmitted securely, be short-lived, and single-use
+      - id: c
+        text: It should be stored permanently for audit purposes
+      - id: d
+        text: It should be shared between multiple clients
+      - id: e
+        text: It should be included in every API request
+    correctAnswer: b
+    explanation: |
+      Authorization code security requirements:
+
+      1. Transmission:
+         - SHOULD be transmitted over a secure channel
+         - Client SHOULD require TLS for redirection URI
+
+      2. Lifetime:
+         - MUST be short-lived
+         - Maximum recommended: 10 minutes
+         - Reduces window for attack
+
+      3. Single-use:
+         - MUST NOT be used more than once
+         - If reused, server MUST deny request
+         - Server SHOULD revoke all tokens based on that code
+
+      4. Binding:
+         - Bound to client identifier
+         - Bound to redirection URI
+         - Server must verify these when exchanging code for token
+
+  - id: 40
+    question: What is an Open Redirector vulnerability in OAuth 2.0?
+    options:
+      - id: a
+        text: A vulnerability in the TCP/IP protocol
+      - id: b
+        text: An endpoint that automatically redirects to a location specified by a parameter without validation
+      - id: c
+        text: A vulnerability in the TLS handshake
+      - id: d
+        text: A vulnerability in cookie handling
+      - id: e
+        text: A vulnerability in JSON parsing
+    correctAnswer: b
+    explanation: |
+      Open Redirector vulnerability:
+
+      Definition:
+      - An endpoint using a parameter to automatically redirect the user-agent
+      - Redirects to the location specified by the parameter value
+      - Without any validation
+
+      Risks in OAuth 2.0:
+      1. Phishing attacks:
+         - Attacker uses trusted domain's authority
+         - Gets users to visit malicious sites
+
+      2. Token theft:
+         - If client registers partial redirection URI
+         - Attacker uses open redirector to redirect authorization code/token
+         - Code or token sent to attacker-controlled endpoint
+
+      Prevention:
+      - Validate and whitelist allowed redirect URIs
+      - Require full URI registration
+      - Don't allow arbitrary redirections
+
+  - id: 41
+    question: |
+      What should the authorization server do if an authorization code is used more than once?
+    options:
+      - id: a
+        text: Accept the request if the client is the same
+      - id: b
+        text: Deny the request and SHOULD revoke all tokens previously issued based on that code
+      - id: c
+        text: Issue a warning but process the request
+      - id: d
+        text: Increase the token lifetime
+      - id: e
+        text: Log the event and continue
+    correctAnswer: b
+    explanation: |
+      When an authorization code is reused:
+
+      The authorization server MUST:
+      - Deny the request
+
+      The authorization server SHOULD:
+      - Revoke all tokens previously issued based on that authorization code
+
+      Rationale:
+      - Code reuse indicates potential attack
+      - Either legitimate client and attacker both have the code
+      - Or code was leaked and attacker is attempting to use it
+
+      This is a critical security measure to:
+      - Detect code interception attacks
+      - Limit damage from compromised codes
+      - Maintain security integrity
+
+  - id: 42
+    question: What is the security concern with native applications storing client credentials?
+    options:
+      - id: a
+        text: Native applications execute too slowly
+      - id: b
+        text: Any credentials included in the application can be extracted, making them not confidential
+      - id: c
+        text: Native applications cannot make HTTPS requests
+      - id: d
+        text: Native applications cannot use JSON
+      - id: e
+        text: Native applications have memory limitations
+    correctAnswer: b
+    explanation: |
+      Security concerns with native applications and credentials:
+
+      The problem:
+      - Native applications are installed on user's device
+      - Application code is accessible to the user
+      - Any client credentials (client_secret) embedded in the app can be extracted
+      - Therefore, native apps are considered public clients
+
+      Implications:
+      - Authorization server MUST NOT issue client passwords to native apps for authentication
+      - Native apps cannot maintain credential confidentiality
+      - Cannot rely on client authentication for security
+
+      Solutions:
+      - Use Authorization Code with PKCE
+      - Dynamically issued credentials (tokens) can receive acceptable protection
+      - Tokens protected from hostile servers the app interacts with
+
+  - id: 43
+    question: |
+      Consider the error response parameters. Which are REQUIRED in an error response?
+    options:
+      - id: a
+        text: error, error_description, and error_uri
+      - id: b
+        text: Only error is required; error_description and error_uri are optional
+      - id: c
+        text: Only error_description is required
+      - id: d
+        text: All three are required
+      - id: e
+        text: None are required
+    correctAnswer: b
+    explanation: |
+      Error response parameters:
+
+      REQUIRED:
+      - error: A single ASCII error code from the defined set
+
+      OPTIONAL:
+      - error_description: Human-readable ASCII text providing additional information
+      - error_uri: A URI identifying a human-readable web page with error information
+
+      Common error codes:
+      - invalid_request: Missing or invalid parameter
+      - unauthorized_client: Client not authorized for this method
+      - access_denied: Resource owner denied the request
+      - unsupported_response_type: Response type not supported
+      - invalid_scope: Invalid, unknown, or malformed scope
+      - server_error: Unexpected server condition
+      - temporarily_unavailable: Server overloaded or under maintenance
+
+  - id: 44
+    question: What error code should be returned when the requested scope is invalid or unknown?
+    options:
+      - id: a
+        text: invalid_request
+      - id: b
+        text: invalid_scope
+      - id: c
+        text: access_denied
+      - id: d
+        text: unauthorized_client
+      - id: e
+        text: server_error
+    correctAnswer: b
+    explanation: |
+      The "invalid_scope" error code:
+
+      Used when:
+      - The requested scope is invalid
+      - The requested scope is unknown
+      - The requested scope is malformed
+      - The scope exceeds the scope granted by the resource owner (in token endpoint)
+
+      Example response:
+      HTTP/1.1 302 Found
+      Location: https://client.example.com/cb?error=invalid_scope&state=xyz
+
+      Other relevant error codes:
+      - invalid_request: Missing required parameter or malformed request
+      - invalid_grant: Invalid authorization grant or refresh token
+      - unauthorized_client: Client not authorized for this grant type
+
+  - id: 45
+    question: |
+      What Content-Type should be used for access token responses?
+    options:
+      - id: a
+        text: text/html
+      - id: b
+        text: application/json
+      - id: c
+        text: application/xml
+      - id: d
+        text: text/plain
+      - id: e
+        text: application/x-www-form-urlencoded
+    correctAnswer: b
+    explanation: |
+      Access token responses use JSON:
+
+      Content-Type: application/json;charset=UTF-8
+
+      Response format:
+      - Parameters serialized into a JSON structure
+      - Each parameter at the highest structure level
+      - Parameter names and string values as JSON strings
+      - Numerical values as JSON numbers
+      - Order of parameters does not matter
+
+      Example:
+      HTTP/1.1 200 OK
+      Content-Type: application/json;charset=UTF-8
+      Cache-Control: no-store
+      Pragma: no-cache
+
+      {
+        "access_token": "2YotnFZFEjr1zCsicMWpAA",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+
+  - id: 46
+    question: |
+      What is the purpose of requiring redirection URI registration?
+    options:
+      - id: a
+        text: To improve application performance
+      - id: b
+        text: To prevent authorization code/token interception by attackers through open redirectors
+      - id: c
+        text: To track user behavior
+      - id: d
+        text: To enable analytics
+      - id: e
+        text: To reduce server load
+    correctAnswer: b
+    explanation: |
+      Redirection URI registration serves critical security purposes:
+
+      1. Prevent token interception:
+         - Attackers cannot redirect tokens to their servers
+         - Authorization code bound to registered URI
+
+      2. Prevent open redirector attacks:
+         - Without registration, attacker could specify arbitrary URI
+         - Tokens would be sent to attacker-controlled endpoint
+
+      3. Client verification:
+         - Helps verify the client's identity
+         - Part of client authentication process
+
+      Registration requirements:
+      - Public clients MUST register their redirection URIs
+      - Confidential clients using implicit grant MUST register
+      - All clients SHOULD register prior to using authorization endpoint
+
+  - id: 47
+    question: |
+      Which HTTP method MUST be used when making access token requests?
+    options:
+      - id: a
+        text: GET
+      - id: b
+        text: POST
+      - id: c
+        text: PUT
+      - id: d
+        text: DELETE
+      - id: e
+        text: Either GET or POST
+    correctAnswer: b
+    explanation: |
+      Token endpoint HTTP method requirements:
+
+      The client MUST use the HTTP "POST" method when making access token requests.
+
+      Reasons:
+      1. POST allows sending parameters in the request body
+      2. Credentials should not appear in URLs (GET query strings)
+      3. URLs may be logged by servers, proxies, and browsers
+      4. POST body is more secure for sensitive data
+
+      Additional requirements:
+      - Must use TLS
+      - Parameters without values treated as omitted
+      - Unrecognized parameters must be ignored
+      - Parameters must not be included more than once
+
+  - id: 48
+    question: |
+      What HTTP method should the authorization server support for the authorization endpoint?
+    options:
+      - id: a
+        text: Only POST
+      - id: b
+        text: Only PUT
+      - id: c
+        text: MUST support GET, MAY support POST
+      - id: d
+        text: Only DELETE
+      - id: e
+        text: Any method is acceptable
+    correctAnswer: c
+    explanation: |
+      Authorization endpoint HTTP method requirements:
+
+      - The authorization server MUST support the use of the HTTP "GET" method
+      - The authorization server MAY support the use of the "POST" method as well
+
+      Why GET is required:
+      - Authorization requests typically involve user-agent redirection
+      - User-agents follow links (GET requests)
+      - Parameters passed in query string
+
+      Additional requirements:
+      - Parameters sent without a value must be treated as omitted
+      - Authorization server must ignore unrecognized request parameters
+      - Request and response parameters must not be included more than once
+
+  - id: 49
+    question: |
+      What is the purpose of client authentication in OAuth 2.0?
+    options:
+      - id: a
+        text: Only to log client access
+      - id: b
+        text: To bind refresh tokens and authorization codes to the client, enable recovery from compromised clients, and implement credential rotation
+      - id: c
+        text: Only to track API usage
+      - id: d
+        text: To encrypt all communications
+      - id: e
+        text: Only for billing purposes
+    correctAnswer: b
+    explanation: |
+      Client authentication serves multiple security purposes:
+
+      1. Binding credentials to clients:
+         - Enforces binding of refresh tokens and authorization codes to the client they were issued to
+         - Critical when authorization code transmitted over insecure channel
+
+      2. Recovery from compromised clients:
+         - Enables disabling the client or changing its credentials
+         - Prevents attacker from abusing stolen refresh tokens
+         - Changing one set of credentials is faster than revoking all refresh tokens
+
+      3. Credential rotation:
+         - Implements authentication management best practices
+         - Periodic credential rotation easier than rotating refresh tokens
+
+      Note: Authorization server MUST NOT rely on public client authentication for identifying the client.
+
+  - id: 50
+    question: |
+      Consider the following statements about the "expires_in" parameter:
+
+      A. It represents the lifetime in seconds of the access token
+      B. It is a required parameter
+      C. If omitted, the authorization server should provide expiration via other means
+      D. It represents the lifetime in milliseconds
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only A and C are correct
+      - id: c
+        text: Only B and D are correct
+      - id: d
+        text: All statements are correct
+      - id: e
+        text: Only D is correct
+    correctAnswer: b
+    explanation: |
+      Analysis of expires_in parameter:
+
+      A. CORRECT - The expires_in parameter represents the lifetime in seconds of the access token. For example, "3600" means the token expires in one hour.
+
+      B. INCORRECT - It is RECOMMENDED, not required.
+
+      C. CORRECT - If omitted, the authorization server SHOULD provide the expiration time via other means or document the default value.
+
+      D. INCORRECT - The value is in seconds, not milliseconds.
+
+      Example:
+      "expires_in": 3600  // Token expires in 1 hour (3600 seconds)
+
+  - id: 51
+    question: What is the difference between "token_type" values being case-sensitive vs case-insensitive?
+    options:
+      - id: a
+        text: Token type values are case-sensitive
+      - id: b
+        text: Token type values are case-insensitive
+      - id: c
+        text: Case sensitivity depends on the authorization server
+      - id: d
+        text: Case sensitivity depends on the client
+      - id: e
+        text: Token type is never included in responses
+    correctAnswer: b
+    explanation: |
+      Token type case sensitivity:
+
+      The token_type value is CASE INSENSITIVE.
+
+      This means:
+      - "Bearer", "bearer", "BEARER" are all equivalent
+      - Clients should handle token types case-insensitively
+
+      Example values:
+      - "Bearer" (most common)
+      - "MAC" (Message Authentication Code)
+
+      The token type provides information needed to utilize the access token:
+      - How to include it in requests
+      - Any additional attributes required
+      - Associated HTTP authentication scheme
+
+  - id: 52
+    question: |
+      When a client receives an access token response, what should it do with unrecognized parameters?
+    options:
+      - id: a
+        text: Throw an error
+      - id: b
+        text: Ignore unrecognized value names
+      - id: c
+        text: Log them and retry the request
+      - id: d
+        text: Send them back to the server
+      - id: e
+        text: Convert them to known parameters
+    correctAnswer: b
+    explanation: |
+      Handling unrecognized parameters:
+
+      The client MUST ignore unrecognized value names in the response.
+
+      Rationale:
+      - Allows for forward compatibility
+      - Authorization servers may include extension parameters
+      - Prevents breaking changes when new parameters are added
+      - Clients should avoid making assumptions about value sizes
+
+      Similarly, the authorization server:
+      - MUST ignore unrecognized request parameters
+      - Should document the size of any value it issues
+      - May include additional parameters in responses
+
+  - id: 53
+    question: |
+      What should happen if the issued access token scope is different from the scope requested by the client?
+    options:
+      - id: a
+        text: The authorization server must reject the request
+      - id: b
+        text: The authorization server MUST include the "scope" response parameter to inform the client of the actual scope granted
+      - id: c
+        text: The client must retry with the correct scope
+      - id: d
+        text: The difference should be ignored
+      - id: e
+        text: A warning should be logged but no action taken
+    correctAnswer: b
+    explanation: |
+      Handling scope differences:
+
+      If the issued access token scope is different from the one requested:
+      - Authorization server MUST include the "scope" response parameter
+      - This informs the client of the actual scope granted
+
+      Authorization server behavior:
+      - MAY fully or partially ignore the scope requested
+      - Based on authorization server policy or resource owner's instructions
+      - Should document its scope requirements and default value
+
+      Client behavior:
+      - If client omits scope, server uses pre-defined default or fails request
+      - Requested scope MUST NOT include scope not originally granted (for refresh)
+
+  - id: 54
+    question: |
+      In the authorization code URI manipulation attack, what does the attacker try to achieve?
+    options:
+      - id: a
+        text: Steal the client's database
+      - id: b
+        text: Cause the authorization server to redirect the authorization code to an attacker-controlled URI
+      - id: c
+        text: Crash the authorization server
+      - id: d
+        text: Modify the access token format
+      - id: e
+        text: Change the token expiration time
+    correctAnswer: b
+    explanation: |
+      Authorization Code Redirection URI Manipulation:
+
+      Attack process:
+      1. Attacker creates account at legitimate client
+      2. Initiates authorization flow
+      3. When user-agent sent to authorization server, attacker captures the URI
+      4. Replaces client's redirect_uri with attacker-controlled URI
+      5. Tricks victim into following manipulated link
+      6. Victim authorizes the legitimate-looking request
+      7. Victim is redirected to attacker's endpoint with the authorization code
+      8. Attacker completes flow using original redirect_uri
+      9. Attacker's account linked to victim's authorized access
+
+      Prevention:
+      - Authorization server MUST ensure redirect_uri at code exchange matches the one used to obtain the code
+      - Require full URI registration
+      - Validate against registered value
+
+  - id: 55
+    question: |
+      What is the "phishing attack" concern in OAuth 2.0?
+    options:
+      - id: a
+        text: Attackers using fake authorization pages to steal user credentials
+      - id: b
+        text: Attackers stealing access tokens from logs
+      - id: c
+        text: Attackers modifying token payloads
+      - id: d
+        text: Attackers creating fake clients
+      - id: e
+        text: Attackers intercepting TLS connections
+    correctAnswer: a
+    explanation: |
+      Phishing attacks in OAuth 2.0:
+
+      The concern:
+      - Wide deployment may cause users to become accustomed to entering credentials on redirected pages
+      - Attackers exploit this by creating fake authorization pages
+      - Users may not verify page authenticity before entering credentials
+
+      Mitigations:
+      1. Service provider responsibilities:
+         - Educate users about phishing risks
+         - Provide mechanisms to verify site authenticity
+         - Require TLS on all end-user interaction endpoints
+
+      2. Client developer responsibilities:
+         - Consider security implications of user-agent interaction
+         - Consider using external vs embedded user-agents
+         - Help users verify authorization server authenticity
+
+  - id: 56
+    question: |
+      Consider the statements about native application security:
+
+      A. Native applications can use either external or embedded user-agents
+      B. External user-agents may improve completion rate due to existing sessions
+      C. Embedded user-agents pose security challenges for authentication
+      D. Native applications should not use client credentials for authentication
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and B are correct
+      - id: b
+        text: Only C and D are correct
+      - id: c
+        text: All statements are correct
+      - id: d
+        text: Only A is correct
+      - id: e
+        text: Only B and C are correct
+    correctAnswer: c
+    explanation: |
+      All statements are correct regarding native applications:
+
+      A. CORRECT - Native applications can invoke external user-agent or embed one within the application.
+
+      B. CORRECT - External user-agent advantages:
+         - User may have existing session with authorization server
+         - Familiar experience and functionality
+         - Password managers and 2FA device readers available
+
+      C. CORRECT - Embedded user-agent risks:
+         - Users authenticate in unidentified window
+         - No visual protections of external browsers
+         - Teaches users to trust unidentified authentication requests
+         - Makes phishing attacks easier
+
+      D. CORRECT - Native applications should not rely on client credentials:
+         - Cannot maintain credential confidentiality
+         - Any embedded credentials can be extracted
+         - Authorization server MUST NOT issue client passwords to native apps
+
+  - id: 57
+    question: |
+      What probability requirement exists for generated tokens to prevent guessing attacks?
+    options:
+      - id: a
+        text: Guessing probability must be less than 1%
+      - id: b
+        text: Guessing probability must be less than or equal to 2^(-128)
+      - id: c
+        text: No specific probability is required
+      - id: d
+        text: Guessing probability must be less than 50%
+      - id: e
+        text: Guessing probability must be exactly 0
+    correctAnswer: b
+    explanation: |
+      Token guessing attack prevention:
+
+      Requirements from RFC 6749:
+      - Probability of guessing generated tokens MUST be less than or equal to 2^(-128)
+      - SHOULD be less than or equal to 2^(-160)
+
+      Applies to:
+      - Access tokens
+      - Authorization codes
+      - Refresh tokens
+      - Resource owner passwords (when applicable)
+      - Client credentials
+
+      This ensures:
+      - Tokens cannot be practically guessed or brute-forced
+      - Sufficient entropy in token generation
+      - Security against credential-guessing attacks
+
+      For credentials intended for end-user usage, other protection means should be employed.
+
+  - id: 58
+    question: |
+      What is the concern with using the implicit flow for third-party sign-in services?
+    options:
+      - id: a
+        text: It's too slow
+      - id: b
+        text: An attacker can impersonate the resource owner by providing a stolen access token
+      - id: c
+        text: It uses too much bandwidth
+      - id: d
+        text: It requires too many redirects
+      - id: e
+        text: It doesn't support refresh tokens
+    correctAnswer: b
+    explanation: |
+      Implicit flow risks for authentication:
+
+      The vulnerability:
+      1. Attacker obtains an access token (through theft or legitimate delegation)
+      2. Provides this token to a legitimate public client
+      3. Client cannot verify if the token was issued for it
+      4. Client may treat the attacker as the legitimate resource owner
+
+      Attack scenarios:
+      - Resource owner grants token to malicious client
+      - Attacker steals token through other means
+      - Attacker switches token in authorization response
+
+      RFC 6749 guidance:
+      - Any specification using authorization for delegated end-user authentication MUST NOT use implicit flow
+      - Must have additional security mechanisms to verify token was issued for the client
+      - Use audience-restricting access tokens
+
+  - id: 59
+    question: |
+      What should happen when including client credentials in the request body?
+    options:
+      - id: a
+        text: This is the recommended approach
+      - id: b
+        text: This is NOT RECOMMENDED and should be limited to clients unable to use HTTP Basic authentication
+      - id: c
+        text: This must always be done
+      - id: d
+        text: This is more secure than HTTP Basic
+      - id: e
+        text: This is only for public clients
+    correctAnswer: b
+    explanation: |
+      Including client credentials in request body:
+
+      RFC 6749 states:
+      - Including credentials in request-body is NOT RECOMMENDED
+      - SHOULD be limited to clients unable to directly use HTTP Basic authentication
+      - Parameters can ONLY be transmitted in the request-body
+      - MUST NOT be included in the request URI
+
+      Why NOT recommended:
+      - HTTP Basic is standard and well-understood
+      - Body parameters may be logged or cached differently
+      - Basic auth is handled consistently by HTTP infrastructure
+
+      When acceptable:
+      - Client cannot use HTTP Basic authentication
+      - Other password-based HTTP authentication schemes unavailable
+
+      Security requirement:
+      - TLS MUST be used when sending requests using password authentication
+
+  - id: 60
+    question: |
+      Consider the following statements about OAuth 2.0 and OAuth 1.0:
+
+      A. OAuth 2.0 is backward compatible with OAuth 1.0
+      B. The two versions may co-exist on the network
+      C. OAuth 2.0 replaces and obsoletes OAuth 1.0
+      D. OAuth 2.0 shares many implementation details with OAuth 1.0
+
+      Which statements are correct?
+    options:
+      - id: a
+        text: Only A and D are correct
+      - id: b
+        text: Only B and C are correct
+      - id: c
+        text: All statements are correct
+      - id: d
+        text: Only A is correct
+      - id: e
+        text: None are correct
+    correctAnswer: b
+    explanation: |
+      OAuth 2.0 vs OAuth 1.0:
+
+      A. INCORRECT - OAuth 2.0 is NOT backward compatible with OAuth 1.0.
+
+      B. CORRECT - The two versions may co-exist on the network, and implementations may choose to support both.
+
+      C. CORRECT - This specification (RFC 6749) replaces and obsoletes the OAuth 1.0 protocol described in RFC 5849.
+
+      D. INCORRECT - OAuth 2.0 shares very few implementation details with OAuth 1.0. Implementers familiar with OAuth 1.0 should approach OAuth 2.0 without any assumptions as to its structure and details.
+
+      Key differences:
+      - OAuth 1.0 required cryptographic signatures for every request
+      - OAuth 2.0 relies on TLS for security
+      - OAuth 2.0 defines multiple grant types for different use cases
+      - OAuth 2.0 is designed for extensibility
+
+      Recommendation: New implementations should support OAuth 2.0; OAuth 1.0 should only be used to support existing deployments.

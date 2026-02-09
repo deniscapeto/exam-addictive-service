@@ -36,6 +36,9 @@ dependencies {
     implementation "org.mapstruct:mapstruct:$mapStructVersion"
     annotationProcessor "org.mapstruct:mapstruct-processor:$mapStructVersion"
 
+    // Jackson YAML for file-based exam loading
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+
     // AWS DynamoDB
     implementation platform("software.amazon.awssdk:bom:$awsSdkVersion")
     implementation 'software.amazon.awssdk:dynamodb-enhanced'

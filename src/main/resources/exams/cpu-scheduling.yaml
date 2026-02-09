@@ -1,0 +1,709 @@
+id: cpu-scheduling
+title: CPU Scheduling
+description: Test your knowledge of CPU scheduling concepts including scheduling criteria, algorithms, thread scheduling, and multiprocessor scheduling.
+tags:
+  - operating systems
+  - cpu scheduling
+  - scheduling algorithms
+  - process management
+questions:
+  - id: 1
+    question: What is CPU Scheduling?
+    options:
+      - id: a
+        text: The process of designing CPU hardware
+      - id: b
+        text: The mechanism by which the OS decides which process gets to use the CPU and for how long
+      - id: c
+        text: The physical arrangement of transistors on a CPU
+      - id: d
+        text: The process of overclocking the CPU
+      - id: e
+        text: Memory allocation for CPU cache
+    correctAnswer: b
+    explanation: |
+      CPU Scheduling is the basis of multiprogrammed operating systems. It determines which process runs on the CPU at any given time.
+
+      Why CPU scheduling is needed:
+      - Multiple processes compete for CPU time
+      - CPU is a limited resource
+      - Maximize CPU utilization
+      - Provide fair access to all processes
+      - Meet specific performance goals
+
+      The scheduler makes decisions when:
+      1. Process switches from running to waiting (I/O request)
+      2. Process switches from running to ready (interrupt)
+      3. Process switches from waiting to ready (I/O complete)
+      4. Process terminates
+
+      Types of scheduling:
+      - Non-preemptive: Process runs until it voluntarily yields
+      - Preemptive: OS can forcibly switch processes
+
+      The scheduler aims to optimize metrics like CPU utilization, throughput, turnaround time, waiting time, and response time.
+
+  - id: 2
+    question: |
+      Consider the following CPU scheduling criteria:
+
+      A. CPU Utilization - Keep the CPU as busy as possible
+      B. Throughput - Number of processes completed per time unit
+      C. Turnaround Time - Time from submission to completion
+      D. Waiting Time - Time spent waiting in the ready queue
+      E. Response Time - Time from request to first response
+
+      Which criteria should be MAXIMIZED?
+    options:
+      - id: a
+        text: Only A and B (CPU Utilization and Throughput)
+      - id: b
+        text: Only C, D, and E (Turnaround, Waiting, Response Time)
+      - id: c
+        text: All of them should be maximized
+      - id: d
+        text: Only A (CPU Utilization)
+      - id: e
+        text: Only B and E (Throughput and Response Time)
+    correctAnswer: a
+    explanation: |
+      Scheduling criteria are divided into those to maximize and minimize:
+
+      MAXIMIZE:
+      A. CPU Utilization:
+         - Keep CPU busy as much as possible
+         - Range: 40% (light) to 90% (heavy) typical
+         - 100% is theoretical maximum
+
+      B. Throughput:
+         - Number of processes completed per time unit
+         - Higher is better
+         - Depends on process lengths
+
+      MINIMIZE:
+      C. Turnaround Time:
+         - Time from process submission to completion
+         - Includes: waiting + execution + I/O
+         - Lower is better for users
+
+      D. Waiting Time:
+         - Total time spent in ready queue
+         - Directly affected by scheduling
+         - Lower is better
+
+      E. Response Time:
+         - Time from request until first response
+         - Critical for interactive systems
+         - Lower is better for user experience
+
+      Trade-offs exist: Maximizing throughput may increase waiting time for some processes. Good schedulers balance these criteria.
+
+  - id: 3
+    question: What is First-Come, First-Served (FCFS) scheduling?
+    options:
+      - id: a
+        text: A scheduling algorithm that always runs the shortest job first
+      - id: b
+        text: A scheduling algorithm that processes requests in the order they arrive
+      - id: c
+        text: A scheduling algorithm based on process priority
+      - id: d
+        text: A scheduling algorithm that uses time slices
+      - id: e
+        text: A scheduling algorithm for real-time systems only
+    correctAnswer: b
+    explanation: |
+      First-Come, First-Served (FCFS) is the simplest CPU scheduling algorithm:
+
+      How it works:
+      - Processes are scheduled in order of arrival
+      - First process to request CPU gets it
+      - Runs until completion or I/O block (non-preemptive)
+      - Uses a FIFO queue
+
+      Example:
+      Process  Arrival  Burst Time
+      P1       0        24
+      P2       0        3
+      P3       0        3
+      
+      Order: P1, P2, P3
+      Average waiting time: (0 + 24 + 27) / 3 = 17
+
+      Advantages:
+      - Simple to implement
+      - Fair (no starvation)
+      - Low overhead
+
+      Disadvantages:
+      - Convoy effect: Short processes wait behind long ones
+      - Poor average waiting time
+      - Not suitable for time-sharing systems
+      - Non-preemptive
+
+      The convoy effect makes FCFS poor for interactive systems where response time matters.
+
+  - id: 4
+    question: What is the Convoy Effect in FCFS scheduling?
+    options:
+      - id: a
+        text: Multiple CPUs processing simultaneously
+      - id: b
+        text: When many short processes wait behind a long process, significantly increasing average waiting time
+      - id: c
+        text: A security vulnerability in scheduling
+      - id: d
+        text: When processes form a circular waiting pattern
+      - id: e
+        text: A type of scheduling optimization
+    correctAnswer: b
+    explanation: |
+      The Convoy Effect is a major drawback of FCFS scheduling:
+
+      What happens:
+      1. A CPU-bound process (long burst) arrives first
+      2. Several I/O-bound processes (short bursts) arrive later
+      3. Short processes must wait for the long process to complete
+      4. CPU and I/O devices are underutilized
+
+      Example:
+      P1 (CPU-bound): 100ms burst
+      P2, P3, P4 (I/O-bound): 1ms burst each
+      
+      With FCFS (P1 arrives first):
+      - P2, P3, P4 wait 100ms for their 1ms tasks
+      - Average waiting time: (0 + 100 + 101 + 102) / 4 = 75.75ms
+
+      With optimal ordering:
+      - Average waiting time: (0 + 1 + 2 + 3) / 4 = 1.5ms
+
+      Consequences:
+      - Poor CPU utilization during I/O waits
+      - Poor I/O device utilization while waiting for CPU
+      - Very long average waiting times
+      - Not suitable for interactive systems
+
+      Solution: Use preemptive scheduling (Round Robin) or priority-based scheduling.
+
+  - id: 5
+    question: What is Shortest-Job-First (SJF) scheduling?
+    options:
+      - id: a
+        text: A scheduling algorithm that processes the most recently arrived job first
+      - id: b
+        text: A scheduling algorithm that selects the process with the smallest next CPU burst
+      - id: c
+        text: A scheduling algorithm based on memory requirements
+      - id: d
+        text: A scheduling algorithm that runs processes alphabetically
+      - id: e
+        text: A scheduling algorithm only for batch systems
+    correctAnswer: b
+    explanation: |
+      Shortest-Job-First (SJF) selects the process with the smallest next CPU burst time:
+
+      Variants:
+      - Non-preemptive SJF: Run selected process to completion
+      - Preemptive SJF (SRTF): Switch if new process has shorter remaining time
+
+      Example (Non-preemptive):
+      Process  Arrival  Burst
+      P1       0        7
+      P2       2        4
+      P3       4        1
+      P4       5        4
+      
+      Schedule: P1 (0-7), P3 (7-8), P2 (8-12), P4 (12-16)
+      Average waiting: (0 + 6 + 3 + 7) / 4 = 4
+
+      Advantages:
+      - Optimal average waiting time for non-preemptive
+      - Good throughput for short processes
+
+      Disadvantages:
+      - Starvation: Long processes may never run
+      - Requires knowing burst time in advance
+      - Must estimate burst time (exponential averaging)
+
+      Burst time estimation:
+      τ(n+1) = α * t(n) + (1-α) * τ(n)
+      - t(n) = actual length of nth CPU burst
+      - τ(n) = predicted value
+      - α = weight (typically 0.5)
+
+  - id: 6
+    question: What is Round Robin (RR) scheduling?
+    options:
+      - id: a
+        text: A scheduling algorithm based on process priority
+      - id: b
+        text: A preemptive scheduling algorithm that allocates CPU time in fixed time slices (quantum) to each process in circular order
+      - id: c
+        text: A scheduling algorithm for disk I/O
+      - id: d
+        text: A scheduling algorithm that randomly selects processes
+      - id: e
+        text: A non-preemptive scheduling algorithm
+    correctAnswer: b
+    explanation: |
+      Round Robin (RR) is a preemptive scheduling algorithm designed for time-sharing systems:
+
+      How it works:
+      1. Define time quantum (q) - typically 10-100 milliseconds
+      2. Ready queue is circular (FIFO)
+      3. Each process gets at most q time units
+      4. After q, process is preempted and added to queue end
+      5. Next process in queue gets CPU
+
+      Example (q = 4):
+      Process  Burst
+      P1       24
+      P2       3
+      P3       3
+      
+      Schedule: P1(4), P2(3), P3(3), P1(4), P1(4), P1(4), P1(4), P1(4)
+      Average waiting: (0 + 4 + 7 + (10-4)) / 3 = 5.67
+
+      Time quantum selection:
+      - Too large: Degrades to FCFS
+      - Too small: Too many context switches
+      - Rule of thumb: 80% of bursts should be < quantum
+
+      Advantages:
+      - Fair: Every process gets CPU time
+      - Good response time
+      - No starvation
+      - Suitable for time-sharing
+
+      Disadvantages:
+      - Higher average turnaround than SJF
+      - Context switch overhead
+      - Performance depends on quantum size
+
+  - id: 7
+    question: |
+      Consider Round Robin scheduling with different time quantum values:
+
+      A. Very small quantum (1ms)
+      B. Quantum equal to average burst time
+      C. Very large quantum (larger than longest burst)
+
+      Which statement is correct?
+    options:
+      - id: a
+        text: A provides best throughput
+      - id: b
+        text: C degenerates to FCFS behavior
+      - id: c
+        text: B eliminates all context switches
+      - id: d
+        text: A provides the worst response time
+      - id: e
+        text: C provides the best response time
+    correctAnswer: b
+    explanation: |
+      The time quantum significantly affects Round Robin behavior:
+
+      A. Very small quantum (1ms):
+         - INCORRECT that it provides best throughput
+         - Excessive context switches
+         - High overhead (context switch takes time)
+         - Good response time but poor efficiency
+         - Approximates processor sharing
+
+      B. Quantum equal to average burst:
+         - INCORRECT that it eliminates context switches
+         - Still has context switches (not all bursts equal average)
+         - Reasonable balance of response and efficiency
+
+      C. Very large quantum:
+         - CORRECT: Degenerates to FCFS
+         - If quantum > longest burst, no preemption occurs
+         - Each process runs to completion
+         - Loses RR benefits (poor response time)
+
+      Optimal quantum:
+      - Large enough to amortize context switch overhead
+      - Small enough to maintain responsiveness
+      - Rule: 80% of CPU bursts should be shorter than quantum
+      - Typical values: 10-100 milliseconds
+
+  - id: 8
+    question: What is Priority Scheduling?
+    options:
+      - id: a
+        text: Scheduling based on process arrival time
+      - id: b
+        text: Scheduling where each process is assigned a priority, and higher priority processes are executed first
+      - id: c
+        text: Scheduling based on memory usage
+      - id: d
+        text: Random selection of processes
+      - id: e
+        text: Scheduling based on process size only
+    correctAnswer: b
+    explanation: |
+      Priority Scheduling assigns a priority to each process, and the CPU is allocated to the highest priority process:
+
+      Priority assignment:
+      - Internal: Based on measurable quantities (time limits, memory requirements, I/O vs CPU bound)
+      - External: Based on importance, user type, department, payment
+
+      Variants:
+      - Non-preemptive: High priority waits for running process
+      - Preemptive: High priority immediately preempts lower
+
+      Example:
+      Process  Burst  Priority
+      P1       10     3
+      P2       1      1 (highest)
+      P3       2      4
+      P4       1      5
+      P5       5      2
+      
+      Order: P2, P5, P1, P3, P4
+      Average waiting: (6 + 0 + 16 + 18 + 1) / 5 = 8.2
+
+      Problem - Starvation:
+      - Low priority processes may never execute
+      - If high priority keeps arriving, low priority starves
+
+      Solution - Aging:
+      - Gradually increase priority of waiting processes
+      - Eventually, any process becomes highest priority
+      - Prevents indefinite blocking
+
+  - id: 9
+    question: What is Aging in CPU scheduling?
+    options:
+      - id: a
+        text: A technique to remove old processes from the system
+      - id: b
+        text: A technique to gradually increase the priority of waiting processes to prevent starvation
+      - id: c
+        text: A method to track how long a process has been running
+      - id: d
+        text: A technique to reduce CPU clock speed over time
+      - id: e
+        text: A method to archive completed processes
+    correctAnswer: b
+    explanation: |
+      Aging is a technique used to prevent starvation in priority scheduling:
+
+      The problem:
+      - Priority scheduling can cause starvation
+      - Low priority processes may wait indefinitely
+      - Continuous arrival of high priority processes blocks others
+
+      How aging works:
+      1. Track how long each process has been waiting
+      2. Periodically increase priority of waiting processes
+      3. Eventually, any waiting process reaches highest priority
+      4. Guaranteed to eventually execute
+
+      Implementation example:
+      - Every second (or n time units), increase priority by 1
+      - Process with priority 50 waiting for 40 seconds
+      - New priority: 50 - 40 = 10 (higher priority)
+
+      Benefits:
+      - Prevents indefinite waiting
+      - Maintains priority system benefits
+      - Bounded waiting guarantee
+      - Fair over long term
+
+      Used in:
+      - Multi-level feedback queues
+      - Any priority-based system
+      - Real-world operating systems (Unix nice values)
+
+      Aging ensures that no process is completely forgotten, while still respecting relative priorities in the short term.
+
+  - id: 10
+    question: What is a Multilevel Queue Scheduling?
+    options:
+      - id: a
+        text: A scheduling algorithm using multiple CPUs
+      - id: b
+        text: A scheduling approach that partitions the ready queue into separate queues with different scheduling algorithms
+      - id: c
+        text: A memory management technique
+      - id: d
+        text: A scheduling algorithm for disk I/O
+      - id: e
+        text: A technique for handling interrupts
+    correctAnswer: b
+    explanation: |
+      Multilevel Queue Scheduling partitions processes into multiple queues based on characteristics:
+
+      Structure:
+      - Multiple ready queues (e.g., foreground/background)
+      - Each queue has its own scheduling algorithm
+      - Scheduling between queues (fixed priority or time slice)
+
+      Example configuration:
+      1. System processes - Highest priority, RR
+      2. Interactive processes - High priority, RR
+      3. Interactive editing - Medium priority, RR
+      4. Batch processes - Low priority, FCFS
+      5. Student processes - Lowest priority, FCFS
+
+      Inter-queue scheduling:
+      - Fixed priority: Higher queues must be empty before lower run
+      - Time slicing: Each queue gets CPU time percentage
+        (e.g., 80% to foreground, 20% to background)
+
+      Characteristics:
+      - Processes permanently assigned to queues
+      - No movement between queues
+      - Simple but inflexible
+
+      Advantages:
+      - Low scheduling overhead
+      - Can optimize for process types
+      - Good response for high-priority processes
+
+      Disadvantage:
+      - Starvation possible for lower queues
+      - No adaptation to changing process behavior
+
+  - id: 11
+    question: What is Multilevel Feedback Queue Scheduling?
+    options:
+      - id: a
+        text: A scheduling algorithm where processes can move between queues based on their behavior
+      - id: b
+        text: A scheduling algorithm using multiple CPUs
+      - id: c
+        text: A fixed queue assignment scheduling
+      - id: d
+        text: A scheduling algorithm for network packets
+      - id: e
+        text: A scheduling algorithm that never preempts processes
+    correctAnswer: a
+    explanation: |
+      Multilevel Feedback Queue (MLFQ) allows processes to move between queues based on their behavior:
+
+      Key concept:
+      - Processes can move between queues
+      - Separates processes based on CPU burst characteristics
+      - Adapts to process behavior over time
+
+      Typical structure:
+      - Queue 0: Highest priority, small quantum (8ms), RR
+      - Queue 1: Medium priority, larger quantum (16ms), RR
+      - Queue 2: Lowest priority, FCFS
+
+      Rules:
+      1. New processes enter highest priority queue
+      2. If process uses entire quantum, move to lower queue
+      3. If process blocks before quantum expires, stay/move up
+      4. Lower queues run only when higher queues empty
+
+      Why it works:
+      - I/O-bound processes: Short bursts, stay in high priority
+      - CPU-bound processes: Long bursts, sink to lower queues
+      - Interactive processes get good response time
+      - Batch processes get CPU when system is idle
+
+      Parameters:
+      - Number of queues
+      - Scheduling algorithm per queue
+      - Upgrade/downgrade criteria
+      - Initial queue assignment
+
+      MLFQ is used in many modern operating systems including Unix/Linux.
+
+  - id: 12
+    question: |
+      Consider the following scheduling algorithms:
+
+      A. FCFS (First-Come, First-Served)
+      B. SJF (Shortest Job First)
+      C. Round Robin
+      D. Priority Scheduling
+
+      Which algorithm(s) are preemptive?
+    options:
+      - id: a
+        text: Only C (Round Robin)
+      - id: b
+        text: Only A and B (FCFS and SJF)
+      - id: c
+        text: C and D can be preemptive (Round Robin and Priority)
+      - id: d
+        text: All of them are preemptive
+      - id: e
+        text: None of them are preemptive
+    correctAnswer: c
+    explanation: |
+      Preemptive vs Non-preemptive scheduling:
+
+      Preemptive: OS can forcibly remove running process from CPU
+      Non-preemptive: Process runs until it voluntarily yields
+
+      Analysis:
+
+      A. FCFS - NON-PREEMPTIVE:
+         - Process runs until completion or I/O block
+         - Never preempted by scheduler
+         - By definition non-preemptive
+
+      B. SJF - CAN BE EITHER:
+         - Non-preemptive SJF: Run to completion
+         - Preemptive SJF (SRTF): Preempt if shorter job arrives
+         - Classic SJF is non-preemptive
+
+      C. Round Robin - ALWAYS PREEMPTIVE:
+         - Uses time quantum
+         - Process preempted when quantum expires
+         - Fundamental characteristic of RR
+
+      D. Priority Scheduling - CAN BE EITHER:
+         - Non-preemptive: Wait for running process
+         - Preemptive: High priority immediately takes CPU
+         - Both variants exist
+
+      Modern time-sharing systems use preemptive scheduling to ensure fair CPU distribution and responsive interactive performance.
+
+  - id: 13
+    question: What is the dispatcher in CPU scheduling?
+    options:
+      - id: a
+        text: The component that decides which process runs next
+      - id: b
+        text: The component that gives control of the CPU to the process selected by the scheduler
+      - id: c
+        text: A special type of process
+      - id: d
+        text: The memory manager
+      - id: e
+        text: The interrupt handler
+    correctAnswer: b
+    explanation: |
+      The Dispatcher is the module that gives control of the CPU to the process selected by the short-term scheduler:
+
+      Dispatcher functions:
+      1. Context switching:
+         - Save state of current process
+         - Load state of selected process
+
+      2. Switching to user mode:
+         - Change from kernel mode to user mode
+         - Set appropriate protection levels
+
+      3. Jumping to proper location:
+         - Set program counter to resume execution
+         - Jump to the correct instruction
+
+      Scheduler vs Dispatcher:
+      - Scheduler: Decides WHICH process runs (policy)
+      - Dispatcher: Performs the switch (mechanism)
+      - Scheduler selects, Dispatcher executes
+
+      Dispatch Latency:
+      - Time to stop one process and start another
+      - Should be minimized (overhead)
+      - Includes: Context switch time + mode switch time
+      - Typically microseconds
+
+      The dispatcher is invoked during every process switch, making its efficiency critical for system performance.
+
+  - id: 14
+    question: What is Thread Scheduling?
+    options:
+      - id: a
+        text: Scheduling that only applies to kernel threads
+      - id: b
+        text: The process of determining which thread gets CPU time, which can occur at user-level or kernel-level
+      - id: c
+        text: A method to create new threads
+      - id: d
+        text: Scheduling for single-threaded processes only
+      - id: e
+        text: A technique for thread synchronization
+    correctAnswer: b
+    explanation: |
+      Thread Scheduling determines which thread gets to run on the CPU:
+
+      Two levels of scheduling:
+
+      1. Process Contention Scope (PCS) - User-level:
+         - Thread library schedules user threads to LWPs
+         - Competition is among threads of same process
+         - Done by user-level scheduler (many-to-one, many-to-many)
+
+      2. System Contention Scope (SCS) - Kernel-level:
+         - Kernel schedules kernel threads to CPUs
+         - Competition is among all threads in system
+         - Used in one-to-one model (Linux, Windows)
+
+      Many-to-Many model:
+      - User library schedules N user threads to M LWPs (PCS)
+      - Kernel schedules M LWPs to CPUs (SCS)
+
+      One-to-One model:
+      - Each user thread is a kernel thread
+      - Only SCS scheduling applies
+      - Simpler but more kernel overhead
+
+      Thread priority:
+      - Can differ from process priority
+      - Inherited from process or set independently
+      - Used in scheduling decisions
+
+      Modern systems (Linux, Windows) use one-to-one with SCS, making thread scheduling equivalent to kernel thread scheduling.
+
+  - id: 15
+    question: |
+      Consider Multiprocessor Scheduling with the following approaches:
+
+      A. Asymmetric Multiprocessing (AMP)
+      B. Symmetric Multiprocessing (SMP)
+
+      What is the key difference between them?
+    options:
+      - id: a
+        text: AMP uses multiple operating systems, SMP uses one
+      - id: b
+        text: In AMP, one processor handles all scheduling; in SMP, each processor is self-scheduling
+      - id: c
+        text: AMP is faster than SMP
+      - id: d
+        text: SMP can only have two processors
+      - id: e
+        text: AMP is only for real-time systems
+    correctAnswer: b
+    explanation: |
+      Asymmetric vs Symmetric Multiprocessing differ in how scheduling is handled:
+
+      Asymmetric Multiprocessing (AMP):
+      - One master processor handles all scheduling
+      - Master runs OS code, makes all decisions
+      - Other processors execute user code only
+      - Simpler: No need for synchronization of scheduler
+      - Bottleneck: Master can become overloaded
+      - Used in older systems
+
+      Symmetric Multiprocessing (SMP):
+      - All processors are equal (peers)
+      - Each processor self-schedules
+      - All processors run OS code
+      - Requires synchronization of kernel data
+      - Better load balancing
+      - More complex but scalable
+      - Used in modern systems
+
+      SMP considerations:
+      1. Common ready queue vs per-processor queues
+      2. Processor affinity (keep process on same CPU for cache)
+      3. Load balancing (push/pull migration)
+      4. NUMA awareness (Non-Uniform Memory Access)
+
+      Modern multiprocessor scheduling challenges:
+      - Cache affinity: Keep threads on same core
+      - Memory locality: Schedule near thread's data
+      - Load balance: Distribute work evenly
+      - Scalability: Minimize contention on shared data
+
+      Almost all modern multi-core systems use SMP.
